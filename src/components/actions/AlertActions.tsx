@@ -16,10 +16,10 @@ import type { RunState } from './useActionRunner';
 
 // Complete strings per variant: `cn` cannot override a colour a base string sets (see ui/buttons.ts).
 const button =
-  'inline-flex h-7 flex-none items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2 text-xs font-semibold text-fg hover:bg-hover active:bg-line disabled:cursor-default disabled:opacity-50 disabled:hover:bg-panel';
+  'btn gap-1.5 disabled:cursor-default';
 const iconButton =
-  'inline-flex size-7 flex-none items-center justify-center rounded-md border border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg active:bg-line disabled:opacity-50';
-const menuItem = 'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-hover active:bg-line disabled:opacity-50';
+  'icon-btn icon-btn-line';
+const menuItem = 'menu-item flex items-center gap-2';
 
 type TriggerRender = ComponentProps<typeof Popover>['trigger'];
 
@@ -198,7 +198,7 @@ export function AlertActions({ alert, allowed, run, busy, customActions }: Reado
             if (submenu && typeof submenu === 'object') {
               return (
                 <div className="grid w-56 gap-2 p-2">
-                  <span className="break-words text-xs font-semibold">Run “{submenu.custom}”?</span>
+                  <span className="break-words text-caption font-semibold">Run “{submenu.custom}”?</span>
                   <div className="flex gap-1">
                     <button type="button" autoFocus className={primaryButton} onClick={() => done({ action: 'customAction', actionName: submenu.custom })}>
                       <Play size={12} aria-hidden />
@@ -277,11 +277,11 @@ export function ActionFeedback({ state, onDismiss }: Readonly<{ state: RunState;
       break;
   }
   return (
-    <div role={state.kind === 'error' ? 'alert' : 'status'} className={cn('mt-2 flex items-start gap-1.5 text-xs', tone)}>
+    <div role={state.kind === 'error' ? 'alert' : 'status'} className={cn('mt-2 flex items-start gap-1.5 text-caption', tone)}>
       <span className="mt-px flex-none">{icon}</span>
       <span className="min-w-0 flex-1 break-words">{text}</span>
       {state.kind !== 'busy' && (
-        <button type="button" onClick={onDismiss} aria-label="Dismiss" className="flex-none rounded p-0.5 text-subtle hover:bg-hover hover:text-fg">
+        <button type="button" onClick={onDismiss} aria-label="Dismiss" className="icon-btn icon-btn-sm">
           <X size={12} aria-hidden />
         </button>
       )}

@@ -24,9 +24,9 @@ import { formatDuration, responseBreakdown, responseStats, type DurationStats, t
 import { ActivityStrip } from './ActivityStrip';
 import { HistoryTable } from './HistoryTable';
 
-const button = 'rounded-md border border-line-strong px-2.5 py-1 text-xs font-medium hover:bg-hover disabled:opacity-50';
-const linkButton = 'font-medium text-accent hover:underline';
-const select = 'max-w-64 rounded-md border border-line-strong bg-panel px-2 py-1 text-sm';
+const button = 'btn';
+const linkButton = 'font-semibold text-accent hover:underline';
+const select = 'field max-w-64 text-body';
 const EMPTY: HistoryMonth[] = [];
 /** Rankings show the top entries; the drill-down still has every alert. */
 const MAX_ROWS = 100;
@@ -302,7 +302,7 @@ const BREAKDOWN_VIEW: Record<Breakdown, (input: BreakdownInput) => BreakdownView
     const entries = rankHistory(alerts, by);
     const entry = entries.find(e => e.key === picked);
     return {
-      ranking: <><p className="mb-2 text-xs text-muted">One count per alert per {by}. Alerts with several teams or tags can appear in more than one bar.</p>
+      ranking: <><p className="mb-2 text-caption text-muted">One count per alert per {by}. Alerts with several teams or tags can appear in more than one bar.</p>
         <BarList entries={entries} picked={picked} onPick={choose} variant="stacked" label={`Alerts per ${by}`} /></>,
       selection: entry ? { title: entry.label, alerts: entry.alerts } : null,
       hint: `Select a ${by} to inspect its alerts.`,
@@ -373,7 +373,7 @@ export function HistoryAnalysis({ from, to, settings, onSettingsChange, onOpenRa
     <section aria-labelledby="history-analysis-title" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <div className="flex-none space-y-3 border-b border-line p-3">
         {newer && (
-          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+          <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted">
             <span>
               Another analysis is now current: {formatUtcRange(newer.from, newer.to)}
               {newer.state === 'running' ? ', running' : ''}.
@@ -394,9 +394,9 @@ export function HistoryAnalysis({ from, to, settings, onSettingsChange, onOpenRa
           onSettingsChange={onSettingsChange}
         />
         <HistoryFilters alerts={allAlerts} settings={settings} onChange={onSettingsChange} />
-        {filtered.incomplete && <p className="text-xs text-warn">Filter results may be incomplete: some Jira list records did not include alert details.</p>}
+        {filtered.incomplete && <p className="text-caption text-warn">Filter results may be incomplete: some Jira list records did not include alert details.</p>}
         <BreakdownControls settings={settings} usesP1Toggle={usesP1Toggle} onSettingsChange={onSettingsChange} />
-        {results.error && <p role="alert" className="text-xs text-crit">Could not refresh the analysis; showing the previous results. {results.error.message}</p>}
+        {results.error && <p role="alert" className="text-caption text-crit">Could not refresh the analysis; showing the previous results. {results.error.message}</p>}
         {ranking}
       </div>
 
@@ -432,7 +432,7 @@ export function InfoTip({ text, className }: Readonly<{ text: string; className?
 
 function BusyLine({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <output className="flex items-center gap-2 p-3 text-sm text-muted">
+    <output className="flex items-center gap-2 p-3 text-body text-muted">
       <LoaderCircle size={14} aria-hidden className="spin flex-none text-accent" />
       {children}
     </output>
@@ -441,7 +441,7 @@ function BusyLine({ children }: Readonly<{ children: ReactNode }>) {
 
 function ErrorLine({ message, children }: Readonly<{ message: string; children?: ReactNode }>) {
   return (
-    <div className="flex flex-wrap items-center gap-2 p-3 text-sm">
+    <div className="flex flex-wrap items-center gap-2 p-3 text-body">
       <p role="alert" className="text-crit">{message}</p>
       {children}
     </div>
@@ -472,19 +472,19 @@ function MonthProgress({ done, total }: Readonly<{ done: number; total: number }
 function RunningLine({ job, cancelError, onCancel }: Readonly<{ job: HistoryAnalysisStatus; cancelError: string; onCancel: () => void }>) {
   const total = job.monthsTotal;
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 p-3 text-sm">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 p-3 text-body">
       {total > 0 ? <MonthProgress done={job.monthsDone} total={total} /> : <LoaderCircle size={14} aria-hidden className="spin flex-none text-accent" />}
       <output className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-medium">Analyzing…</span>
+        <span className="font-semibold">Analyzing…</span>
         <span className="tabular-nums text-muted">
           {total > 0 && `${job.monthsDone}/${total} months · `}
           {job.pages.toLocaleString()} pages · {job.recordsRead.toLocaleString()} records
         </span>
       </output>
       <InfoTip text={RECORDS_NOTE} />
-      {job.message && <span className="text-xs text-warn">{job.message}</span>}
+      {job.message && <span className="text-caption text-warn">{job.message}</span>}
       <button type="button" className={button} onClick={onCancel}>Cancel</button>
-      {cancelError && <span role="alert" className="text-xs text-crit">{cancelError}</span>}
+      {cancelError && <span role="alert" className="text-caption text-crit">{cancelError}</span>}
     </div>
   );
 }
@@ -523,7 +523,7 @@ function JobState({
   if (job.state === 'failed') return <ErrorLine message={job.message ?? 'The analysis failed.'}>{analyzeAgain}</ErrorLine>;
   if (job.state === 'cancelled') {
     return (
-      <div className="flex flex-wrap items-center gap-2 p-3 text-sm text-muted">
+      <div className="flex flex-wrap items-center gap-2 p-3 text-body text-muted">
         <output>Analysis cancelled.</output>
         {analyzeAgain}
       </div>
@@ -554,7 +554,7 @@ function ReplacedState({ startError, job, cancelError, onCancel, onStartAgain, o
   const open = job && <button type="button" className={button} onClick={() => onOpenRange({ from: job.from, to: job.to })}>Open it</button>;
   if (startError) {
     return (
-      <div className="space-y-2 p-3 text-sm">
+      <div className="space-y-2 p-3 text-body">
         <p role="alert" className="text-crit">{startError.message}</p>
         {job?.state === 'running' && (
           <div className="flex flex-wrap items-center gap-2">
@@ -566,7 +566,7 @@ function ReplacedState({ startError, job, cancelError, onCancel, onStartAgain, o
           </div>
         )}
         <button type="button" className={button} onClick={onStartAgain}>Retry</button>
-        {cancelError && <p role="alert" className="text-xs text-crit">{cancelError}</p>}
+        {cancelError && <p role="alert" className="text-caption text-crit">{cancelError}</p>}
       </div>
     );
   }
@@ -576,7 +576,7 @@ function ReplacedState({ startError, job, cancelError, onCancel, onStartAgain, o
     message = `Another analysis replaced this one: ${formatUtcRange(job.from, job.to)}${running}.`;
   }
   return (
-    <div className="flex flex-wrap items-center gap-2 p-3 text-sm text-muted">
+    <div className="flex flex-wrap items-center gap-2 p-3 text-body text-muted">
       <output>{message}</output>
       {open}
       <button type="button" className={button} onClick={onStartAgain}>Analyze again</button>
@@ -601,13 +601,13 @@ function AnalysisHeader({ title, from, to, partial, count, p1, note, options, se
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div className="mr-auto">
-        <h2 id="history-analysis-title" className="flex items-center gap-2 text-sm font-semibold">
+        <h2 id="history-analysis-title" className="flex items-center gap-2 text-body font-semibold">
           {title}
           {partial && (
             <span
               // Focusable, so the tooltip that explains the + marks opens from the keyboard too.
               tabIndex={0}
-              className="rounded bg-warn-soft px-1.5 text-[11px] font-semibold text-warn"
+              className="rounded-full bg-warn-soft px-1.5 text-label font-semibold text-warn"
               data-tip={PARTIAL_NOTE}
               data-tip-always=""
             >
@@ -615,21 +615,21 @@ function AnalysisHeader({ title, from, to, partial, count, p1, note, options, se
             </span>
           )}
         </h2>
-        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-caption text-muted">
           <span>
             {formatUtcRange(from, to)} (inclusive, UTC) · {partial ? 'At least ' : ''}{count.toLocaleString()} {p1 ? 'P1 alerts' : 'matching alerts'}
           </span>
           <InfoTip text={note} />
         </p>
       </div>
-      <label className="grid gap-1 text-xs">
+      <label className="grid gap-1 text-caption">
         {'Customer'}
         <select className={select} value={settings.customer} onChange={(event) => onSettingsChange({ customer: event.target.value })}>
           <option value="">All customers</option>
           {options.customers.map((name) => <option key={name}>{name}</option>)}
         </select>
       </label>
-      <label className="grid gap-1 text-xs">
+      <label className="grid gap-1 text-caption">
         {'Tag'}
         <select className={select} value={settings.tag} onChange={(event) => onSettingsChange({ tag: event.target.value })}>
           <option value="">All tags</option>
@@ -650,22 +650,13 @@ function BreakdownControls({ settings, usesP1Toggle, onSettingsChange }: Readonl
   return (
     <div className="flex flex-wrap items-center gap-2">
       <fieldset aria-label="Breakdown">
-        <div className="flex flex-wrap gap-1">
+        <div className="seg">
           {(Object.keys(BREAKDOWN_INFO) as Breakdown[]).map((id) => {
             const Icon = BREAKDOWN_INFO[id].icon;
             const active = id === breakdown;
             return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSettingsChange({ breakdown: id })}
-                className={cn(
-                  'flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium',
-                  active ? 'border-accent bg-accent-soft text-fg' : 'border-line-strong text-muted hover:bg-hover hover:text-fg',
-                )}
-              >
-                <Icon size={13} aria-hidden className={cn(active && 'text-accent')} />
+              <button key={id} type="button" aria-pressed={active} onClick={() => onSettingsChange({ breakdown: id })} className="seg-item">
+                <Icon size={13} aria-hidden />
                 {BREAKDOWN_INFO[id].label}
               </button>
             );
@@ -674,7 +665,7 @@ function BreakdownControls({ settings, usesP1Toggle, onSettingsChange }: Readonl
       </fieldset>
       <span className="ml-auto" />
       {breakdown === 'hotspots' && (
-        <label className="flex items-center gap-1.5 text-xs text-muted">
+        <label className="flex items-center gap-1.5 text-caption text-muted">
           {'By'}
           <select className={select} value={dimension} onChange={(event) => onSettingsChange({ dimension: event.target.value as HotspotDimension })}>
             {(Object.keys(DIMENSION_LABEL) as HotspotDimension[]).map((id) => <option key={id} value={id}>{DIMENSION_LABEL[id]}</option>)}
@@ -682,25 +673,25 @@ function BreakdownControls({ settings, usesP1Toggle, onSettingsChange }: Readonl
         </label>
       )}
       {breakdown === 'response' && (
-        <label className="flex items-center gap-1.5 text-xs text-muted">
+        <label className="flex items-center gap-1.5 text-caption text-muted">
           {'By'}
           <select className={select} value={responseBy} onChange={(event) => onSettingsChange({ responseBy: event.target.value as ResponseDimension })}>
             {(Object.keys(RESPONSE_LABEL) as ResponseDimension[]).map((id) => <option key={id} value={id}>{RESPONSE_LABEL[id]}</option>)}
           </select>
         </label>
       )}
-      {breakdown === 'daily' && <label className="text-xs">Group created by{' '}
+      {breakdown === 'daily' && <label className="text-caption">Group created by{' '}
         <select className={select} value={settings.dayBy ?? 'priority'} onChange={e => onSettingsChange({ dayBy: e.target.value as 'priority' | 'status' })}>
           <option value="priority">Priority</option><option value="status">Current status</option>
         </select>
       </label>}
-      {breakdown === 'rankings' && <label className="text-xs">Rank by{' '}
+      {breakdown === 'rankings' && <label className="text-caption">Rank by{' '}
         <select className={select} value={settings.rankBy ?? 'source'} onChange={e => onSettingsChange({ rankBy: e.target.value as AnalysisSettings['rankBy'] })}>
           {RANK_BY.map(by => <option key={by}>{by}</option>)}
         </select>
       </label>}
       {usesP1Toggle && (
-        <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
+        <label className="flex cursor-pointer items-center gap-1.5 text-caption font-semibold">
           <input type="checkbox" className="size-3.5 accent-(--accent)" checked={p1Only} onChange={(event) => onSettingsChange({ p1Only: event.target.checked })} />
           {'P1 only'}
         </label>
@@ -726,11 +717,11 @@ function Drilldown({ selection, chips, page, onPageChange, pageContext, showHint
     return (
       <>
         <div className="flex flex-none flex-wrap items-center gap-2 border-b border-line p-3">
-          <h3 className="mr-auto flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
+          <h3 className="mr-auto flex min-w-0 flex-wrap items-center gap-2 text-body font-semibold">
             <span className="truncate" data-tip={selection.title}>{selection.title}</span>
-            <span className="text-xs tabular-nums text-muted">{selection.alerts.length.toLocaleString()}</span>
+            <span className="text-caption tabular-nums text-muted">{selection.alerts.length.toLocaleString()}</span>
             {chips.map((chip) => (
-              <span key={chip} className="rounded border border-line px-1.5 text-[11px] font-normal text-muted">{chip}</span>
+              <span key={chip} className="rounded-full border border-line px-1.5 text-label font-normal text-muted">{chip}</span>
             ))}
           </h3>
           <button type="button" className={button} disabled={page === 0} onClick={() => onPageChange(page - 1)}>Previous page</button>
@@ -741,7 +732,7 @@ function Drilldown({ selection, chips, page, onPageChange, pageContext, showHint
     );
   }
   if (!showHint) return null;
-  return <p className="p-3 text-sm text-muted">{picked ? 'No matching alerts in the loaded data.' : hint}</p>;
+  return <p className="p-3 text-body text-muted">{picked ? 'No matching alerts in the loaded data.' : hint}</p>;
 }
 
 /** Alerts created per month as a bar chart; months that hit the read limit are marked. */
@@ -760,7 +751,7 @@ function MonthHistogram({ months, picked, onPick }: Readonly<{ months: HistoryMo
                 aria-label={`${label.long}, ${m.partial ? 'at least ' : ''}${count} alerts`}
                 aria-pressed={m.key === picked}
                 onClick={() => onPick(m.key)}
-                className={cn('flex w-full flex-col items-center gap-1 rounded px-1 py-1 text-xs hover:bg-hover', m.key === picked && 'bg-accent-soft')}
+                className={cn('flex w-full flex-col items-center gap-1 rounded-ctl px-1 py-1 text-caption hover:bg-tile-hover', m.key === picked && 'bg-accent-soft')}
               >
                 <span className="flex h-24 w-full flex-col justify-end gap-1 border-b border-line-strong" aria-hidden>
                   <span className={cn('font-semibold tabular-nums', m.partial && 'text-warn')}>{count}{m.partial ? '+' : ''}</span>
@@ -786,7 +777,7 @@ function CustomerRanking({ ranking, p1Only, picked, onPick }: Readonly<{
   return (
     <>
       {(ranking.withoutCustomer > 0 || !p1Only) && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted">
           {!p1Only && (
             <span className="flex items-center gap-2" aria-hidden>
               <span className="flex items-center gap-1"><span className="size-2 rounded-sm bg-crit" />P1</span>
@@ -802,12 +793,12 @@ function CustomerRanking({ ranking, p1Only, picked, onPick }: Readonly<{
 }
 
 function RankingEmpty() {
-  return <p className="text-sm text-muted">No matching alerts.</p>;
+  return <p className="text-body text-muted">No matching alerts.</p>;
 }
 
 function MoreRows({ shown, total }: Readonly<{ shown: number; total: number }>) {
   if (total <= shown) return null;
-  return <p className="px-2 pt-1 text-xs tabular-nums text-subtle">Top {shown} of {total.toLocaleString()}</p>;
+  return <p className="px-2 pt-1 text-caption tabular-nums text-subtle">Top {shown} of {total.toLocaleString()}</p>;
 }
 
 function RecurringTable({ groups, picked, onPick, activityEnd }: Readonly<{ groups: AlertGroup[]; picked: string | null; onPick: (key: string) => void; activityEnd: number }>) {
@@ -815,9 +806,9 @@ function RecurringTable({ groups, picked, onPick, activityEnd }: Readonly<{ grou
   const rows = groups.slice(0, MAX_ROWS);
   return (
     <div>
-      <div className="max-h-80 overflow-auto rounded border border-line">
-        <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 bg-panel text-xs text-muted">
+      <div className="max-h-80 overflow-auto rounded-menu border border-line">
+        <table className="w-full text-left text-body">
+          <thead className="sticky top-0 bg-panel text-caption text-muted">
             <tr>
               <th scope="col" className="px-3 py-1.5">Alert group</th>
               <th scope="col" className="px-3 py-1.5 text-right" data-tip="Distinct alert records in Jira" data-tip-always="">Records</th>
@@ -853,9 +844,9 @@ function RecurringTable({ groups, picked, onPick, activityEnd }: Readonly<{ grou
                   <td className="px-3 py-1.5 text-right tabular-nums">{group.occurrences.toLocaleString()}</td>
                   <td className={cn('px-3 py-1.5 text-right tabular-nums', group.p1 > 0 ? 'font-semibold text-crit' : 'text-subtle')}>{group.p1}</td>
                   <td className="px-3 py-1.5"><ActivityStrip alerts={group.alerts} end={activityEnd} /></td>
-                  <td className="max-w-48 truncate px-3 py-1.5 text-xs text-muted" data-tip={group.customers.join(', ') || undefined}>{group.customers.join(', ') || '—'}</td>
-                  <td className="whitespace-nowrap px-3 py-1.5 text-xs tabular-nums text-muted">{formatUtcDay(group.firstCreatedAt)}</td>
-                  <td className="whitespace-nowrap px-3 py-1.5 text-xs tabular-nums text-muted">{formatUtcDay(group.lastCreatedAt)}</td>
+                  <td className="max-w-48 truncate px-3 py-1.5 text-caption text-muted" data-tip={group.customers.join(', ') || undefined}>{group.customers.join(', ') || '—'}</td>
+                  <td className="whitespace-nowrap px-3 py-1.5 text-caption tabular-nums text-muted">{formatUtcDay(group.firstCreatedAt)}</td>
+                  <td className="whitespace-nowrap px-3 py-1.5 text-caption tabular-nums text-muted">{formatUtcDay(group.lastCreatedAt)}</td>
                 </tr>
               );
             })}
@@ -898,7 +889,7 @@ function BarList({ entries, picked, onPick, variant, label }: Readonly<{
                 aria-label={description}
                 onClick={() => onPick(entry.key)}
                 className={cn(
-                  'grid w-full grid-cols-[minmax(6rem,14rem)_minmax(0,1fr)_4.5rem] items-center gap-3 rounded px-2 py-1 text-left text-xs hover:bg-hover',
+                  'menu-item grid grid-cols-[minmax(6rem,14rem)_minmax(0,1fr)_4.5rem] items-center gap-3',
                   active && 'bg-accent-soft',
                 )}
               >
@@ -952,9 +943,9 @@ function ResponseTable({ overall, rows, picked, onPick, by }: Readonly<{
   const shown = rows.slice(0, MAX_ROWS);
   return (
     <div>
-      <div className="max-h-80 overflow-auto rounded border border-line">
-        <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 bg-panel text-xs text-muted">
+      <div className="max-h-80 overflow-auto rounded-menu border border-line">
+        <table className="w-full text-left text-body">
+          <thead className="sticky top-0 bg-panel text-caption text-muted">
             <tr>
               <th scope="col" className="px-3 py-1.5">{RESPONSE_LABEL[by]}</th>
               <th scope="col" className="px-3 py-1.5 text-right">Alerts</th>

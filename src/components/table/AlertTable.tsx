@@ -806,7 +806,7 @@ const Row = memo(function Row({ alert, child, alsoIn, index, top, height, select
           {renderCell(column.id, alert, column.size, options)}
           {column.id === 'summary' && alsoIn && (
             <span
-              className="flex flex-none items-center gap-0.5 rounded border border-line-strong px-1 text-[10px] leading-4 text-muted"
+              className="flex flex-none items-center gap-0.5 rounded-full border border-line-strong px-1 text-label leading-4 text-muted"
               data-tip={`Also in: ${alsoIn}`}
               data-tip-always=""
               aria-label={`Also in: ${alsoIn}`}
@@ -842,16 +842,16 @@ function GroupCellContent({
   activityEnd,
   options,
 }: Readonly<{ column: RowColumn; group: AlertGroup; summary: Alert; expanded: boolean; activityEnd: number; options: CellOptions }>) {
-  if (column.id === 'tinyId') return <span className="truncate text-xs text-subtle">{group.records} alerts</span>;
+  if (column.id === 'tinyId') return <span className="truncate text-caption text-subtle">{group.records} alerts</span>;
   if (column.id !== 'summary') return renderCell(column.id, summary, column.size, options);
   const tip = `${group.records} alert records · ${group.occurrences} occurrences\nGrouped by ${group.basis === 'alias' ? 'alias' : 'source and similar summary'}`;
   return (
     <>
       <ChevronRight size={14} aria-hidden className={cn('flex-none text-muted transition-transform', expanded && 'rotate-90')} />
-      <span className="truncate font-medium" data-tip={summary.summary}>
+      <span className="truncate" data-tip={summary.summary}>
         {summary.summary}
       </span>
-      <span className="flex-none rounded-full bg-accent-soft px-1.5 text-[11px] font-semibold leading-4 tabular-nums text-accent" data-tip={tip} data-tip-always="">
+      <span className="flex-none rounded-full bg-accent-soft px-1.5 text-label font-semibold leading-4 tabular-nums text-accent" data-tip={tip} data-tip-always="">
         {group.records} alerts{options.showOccurrences && group.occurrences > group.records ? ` · ×${group.occurrences}` : ''}
       </span>
       <ActivityStrip alerts={group.alerts} end={activityEnd} />
@@ -924,7 +924,7 @@ const LaneRow = memo(function LaneRow({ laneKey, name, isNone, laneBy, total, sh
           {total}
         </span>
         {p1 > 0 ? (
-          <span className="flex-none text-[11px] font-semibold tabular-nums text-crit" data-tip={`${p1} P1 alerts`} data-tip-always="">
+          <span className="flex-none text-label font-semibold tabular-nums text-crit" data-tip={`${p1} P1 alerts`} data-tip-always="">
             {p1} P1
           </span>
         ) : (
@@ -933,7 +933,7 @@ const LaneRow = memo(function LaneRow({ laneKey, name, isNone, laneBy, total, sh
           </span>
         )}
         {shared > 0 && (
-          <span className="flex flex-none items-center gap-0.5 text-[11px] font-normal text-subtle" data-tip={`${shared} of these alerts also appear in other lanes`} data-tip-always="">
+          <span className="flex flex-none items-center gap-0.5 text-label font-normal text-subtle" data-tip={`${shared} of these alerts also appear in other lanes`} data-tip-always="">
             <Copy size={11} aria-hidden />
             {shared}
           </span>
@@ -988,7 +988,7 @@ function HeaderCell({ header, drop, onDragStart, onDragOver, onDrop, onDragEnd, 
         <span className="truncate">{label}</span>
         {sorted === 'asc' && <ArrowUp size={12} strokeWidth={2.5} aria-hidden className="flex-none text-accent" />}
         {sorted === 'desc' && <ArrowDown size={12} strokeWidth={2.5} aria-hidden className="flex-none text-accent" />}
-        {sorted && multiSorted && <span className="flex-none text-[10px] tabular-nums text-accent">{sortIndex + 1}</span>}
+        {sorted && multiSorted && <span className="flex-none text-label tabular-nums text-accent">{sortIndex + 1}</span>}
       </button>
       {/* Sibling of the draggable button, so dragging the edge resizes instead of moving the column. */}
       <div

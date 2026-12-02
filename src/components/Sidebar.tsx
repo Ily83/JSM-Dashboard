@@ -25,13 +25,6 @@ interface SidebarProps {
   defaultViewId: string | null;
 }
 
-const item = (active: boolean, collapsed: boolean) =>
-  cn(
-    'flex h-8 w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-md text-[13px] font-medium',
-    collapsed ? 'justify-center px-0' : 'px-2.5',
-    active ? 'bg-accent-soft text-fg' : 'text-muted hover:bg-hover hover:text-fg',
-  );
-
 /** Below Tailwind's `md` breakpoint (48rem), as `max-md:` in class names. */
 const NARROW_SCREEN = '(width < 48rem)';
 
@@ -52,18 +45,20 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
   const showCounts = countsKnown;
   const onAlerts = route.page === 'alerts';
   return (
-    <nav
-      aria-label="Main"
-      className={cn('flex flex-none flex-col border-r border-line bg-panel transition-[width] duration-150 motion-reduce:transition-none', collapsed ? 'w-12' : 'w-52')}
-    >
-      <div className={cn('flex h-11 flex-none items-center gap-2 border-b border-line', collapsed ? 'justify-center' : 'px-3')}>
-        <span className="flex size-6 flex-none items-center justify-center rounded bg-accent text-on-accent">
-          <Siren size={14} aria-hidden />
+    <nav aria-label="Main" className="rail" data-collapsed={collapsed}>
+      <div className={cn('flex h-11 flex-none items-center gap-2.5', collapsed ? 'justify-center' : 'px-2')}>
+        <span className="flex size-7 flex-none items-center justify-center rounded-ctl bg-(image:--sel) text-(--on-sel)">
+          <Siren size={15} aria-hidden />
         </span>
-        {!collapsed && <span className="truncate text-sm font-semibold">Alert Center</span>}
+        {!collapsed && (
+          <span className="grid min-w-0 leading-tight">
+            <span className="truncate text-body font-semibold">Alert Center</span>
+            <span className="truncate text-label text-subtle">Jira Operations</span>
+          </span>
+        )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
+      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
           {SECTION_IDS.map((id) => {
             const Icon = ICONS[id];
@@ -75,7 +70,7 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
                 <a
                   href={`#/${id}`}
                   aria-current={active ? 'page' : undefined}
-                  className={item(active, collapsed)}
+                  className="nav-item"
                   data-tip={collapsed ? `${SECTIONS[id].label}${countTip}` : undefined}
                   data-tip-always=""
                   onClick={(event) => {
@@ -83,12 +78,12 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
                     openSection(id);
                   }}
                 >
-                  <Icon size={16} aria-hidden className={cn('flex-none', id === 'critical' && counts.critical > 0 && 'text-crit')} />
+                  <Icon size={17} aria-hidden className={cn('flex-none', id === 'critical' && counts.critical > 0 && !active && 'text-crit')} />
                   {!collapsed && (
                     <>
                       <span className="min-w-0 flex-1 truncate">{SECTIONS[id].label}</span>
                       {showCounts && (
-                        <span className={cn('flex-none text-xs tabular-nums', id === 'critical' && counts.critical > 0 ? 'font-semibold text-crit' : 'text-subtle')}>
+                        <span className="nav-count" data-alert={id === 'critical' && counts.critical > 0}>
                           {counts[id]}
                         </span>
                       )}
@@ -103,25 +98,25 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
               href="#/history"
               aria-current={route.page === 'history' ? 'page' : undefined}
               aria-label="Alert history"
-              className={item(route.page === 'history', collapsed)}
+              className="nav-item"
               data-tip={collapsed ? 'Alert history' : undefined}
               data-tip-always=""
             >
-              <CalendarDays size={16} aria-hidden className="flex-none" />
+              <CalendarDays size={17} aria-hidden className="flex-none" />
               {!collapsed && 'Alert history'}
             </a>
           </li>
           <li>
             <a href="#/workflows" aria-current={route.page === 'workflows' ? 'page' : undefined} aria-label="Workflows"
-              className={item(route.page === 'workflows', collapsed)} data-tip={collapsed ? 'Workflows' : undefined} data-tip-always="">
-              <Workflow size={16} aria-hidden className="flex-none" />
+              className="nav-item" data-tip={collapsed ? 'Workflows' : undefined} data-tip-always="">
+              <Workflow size={17} aria-hidden className="flex-none" />
               {!collapsed && 'Workflows'}
             </a>
           </li>
           <li>
             <a href="#/notifications" aria-current={route.page === 'notifications' ? 'page' : undefined} aria-label="Alert notifications"
-              className={item(route.page === 'notifications', collapsed)} data-tip={collapsed ? 'Alert notifications' : undefined} data-tip-always="">
-              <Bell size={16} aria-hidden className="flex-none" />
+              className="nav-item" data-tip={collapsed ? 'Alert notifications' : undefined} data-tip-always="">
+              <Bell size={17} aria-hidden className="flex-none" />
               {!collapsed && 'Alert notifications'}
             </a>
           </li>
@@ -129,9 +124,8 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
 
         {views.length > 0 && (
           <>
-            <div className={cn('mt-3 border-t border-line pt-2', !collapsed && 'px-2.5')}>
-              {!collapsed && <h2 className="pb-1 text-[11px] font-semibold uppercase tracking-wide text-subtle">Saved views</h2>}
-            </div>
+            {/* Collapsed, the group heading is a thin line; with names, the group's name. */}
+            {collapsed ? <hr className="mx-3 my-2 border-line" /> : <h2 className="label px-2.5 pb-1 pt-3">Saved views</h2>}
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
               {views.map((view) => {
                 const active = onAlerts && activeViewId === view.id;
@@ -140,15 +134,15 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
                     <button
                       type="button"
                       aria-current={active ? 'page' : undefined}
-                      className={item(active, collapsed)}
+                      className="nav-item"
                       data-tip={collapsed ? view.name : undefined}
                       data-tip-always=""
                       onClick={() => applyView(view.id)}
                     >
                       {defaultViewId === view.id ? (
-                        <Star size={15} aria-label="Default view" className="flex-none fill-current text-warn" />
+                        <Star size={16} aria-label="Default view" className={cn('flex-none fill-current', !active && 'text-warn')} />
                       ) : (
-                        <Bookmark size={15} aria-hidden className="flex-none" />
+                        <Bookmark size={16} aria-hidden className="flex-none" />
                       )}
                       {!collapsed && (
                         <span className="min-w-0 flex-1 truncate text-left" data-tip={view.name}>
@@ -164,21 +158,21 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
         )}
       </div>
 
-      <div className="grid flex-none gap-0.5 border-t border-line p-1.5">
+      <div className="grid flex-none gap-0.5 border-t border-line pt-2">
         <a
           href="#/settings"
           aria-current={route.page === 'settings' ? 'page' : undefined}
-          className={item(route.page === 'settings', collapsed)}
+          className="nav-item"
           data-tip={collapsed ? 'Settings' : undefined}
           data-tip-always=""
         >
-          <Settings size={16} aria-hidden className="flex-none" />
+          <Settings size={17} aria-hidden className="flex-none" />
           {!collapsed && 'Settings'}
         </a>
         {/* No toggle where the rail is forced: it would change nothing on this screen. */}
         {!narrow && (
-          <button type="button" onClick={onToggle} aria-expanded={!collapsed} className={item(false, collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-            {collapsed ? <PanelLeftOpen size={16} aria-hidden /> : <PanelLeftClose size={16} aria-hidden className="flex-none" />}
+          <button type="button" onClick={onToggle} aria-expanded={!collapsed} className="nav-item" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {collapsed ? <PanelLeftOpen size={17} aria-hidden /> : <PanelLeftClose size={17} aria-hidden className="flex-none" />}
             {!collapsed && 'Collapse'}
           </button>
         )}

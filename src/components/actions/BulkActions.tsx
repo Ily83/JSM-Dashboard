@@ -88,7 +88,7 @@ function focusTable(): void {
 
 function FailureList({ failures }: Readonly<{ failures: Failure[] }>) {
   return (
-    <ul className="grid max-h-56 w-80 gap-1 overflow-y-auto p-2 text-[11px]">
+    <ul className="grid max-h-56 w-80 gap-1 overflow-y-auto p-2 text-label">
       {failures.map((failure) => (
         <li key={failure.alert.id} className="flex gap-1.5">
           <TriangleAlert size={11} aria-hidden className="mt-0.5 flex-none text-crit" />
@@ -131,7 +131,7 @@ function OutcomeText({ outcome }: Readonly<{ outcome: Outcome }>) {
 
 function renderFailedButton(props: PopoverTriggerProps, count: number) {
   return (
-    <button type="button" {...props} className="flex-none rounded px-1 py-0.5 font-semibold text-crit underline-offset-2 hover:bg-hover hover:underline active:bg-line">
+    <button type="button" {...props} className="flex-none rounded-ctl px-1 py-0.5 font-semibold text-crit underline-offset-2 hover:bg-tile-hover hover:underline active:bg-line">
       {count} failed
     </button>
   );
@@ -360,7 +360,7 @@ export function BulkActionBar({
       aria-label="Bulk actions"
       className={cn('@container flex-none border-b', has ? 'border-accent/40 bg-accent-soft' : 'border-line bg-panel')}
     >
-      <div className="flex h-9 items-center gap-2 px-3 text-xs">
+      <div className="flex h-9 items-center gap-2 px-3 text-caption">
         <span className={cn('flex flex-none items-center gap-1.5 tabular-nums', has ? 'font-semibold text-fg' : 'text-muted')}>
           <ListChecks size={14} aria-hidden className={has ? 'text-accent' : undefined} />
           <span>
@@ -393,7 +393,7 @@ export function BulkActionBar({
               aria-label="Dismiss"
               data-tip="Dismiss"
               data-tip-always=""
-              className="inline-flex size-6 flex-none items-center justify-center rounded text-muted hover:bg-hover hover:text-fg active:bg-line"
+              className="icon-btn icon-btn-sm inline-flex"
             >
               <X size={12} aria-hidden />
             </button>

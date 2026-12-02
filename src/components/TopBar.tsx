@@ -30,11 +30,7 @@ interface TopBarProps {
   dashboard?: { collapsed: boolean; editing: boolean; onToggleCollapsed: () => void; onToggleEditing: () => void };
 }
 
-const iconButton = (active = false) =>
-  cn(
-    'flex size-7 items-center justify-center rounded-md border',
-    active ? 'border-accent bg-accent-soft text-fg' : 'border-transparent text-muted hover:bg-hover hover:text-fg',
-  );
+const iconButton = (active = false) => cn('icon-btn', active && 'is-on');
 
 type SyncProps = Pick<TopBarProps, 'meta' | 'isFetching' | 'requestError'>;
 
@@ -74,7 +70,7 @@ function SyncStatus(props: Readonly<SyncProps>) {
   const { Icon, className } = syncIcon(isFetching, failed);
   return (
     <output
-      className={cn('flex items-center gap-1.5 whitespace-nowrap text-xs tabular-nums', failed ? 'font-medium text-crit' : 'text-muted')}
+      className={cn('flex items-center gap-1.5 whitespace-nowrap px-2 text-caption tabular-nums', failed ? 'font-semibold text-crit' : 'text-muted')}
       data-tip={syncTip(props, last)}
       data-tip-always=""
     >
@@ -98,21 +94,12 @@ export function TopBar(props: Readonly<TopBarProps>) {
     : [...REFRESH_OPTIONS, refreshSeconds].sort((a, b) => a - b);
 
   return (
-    <header className="flex h-11 flex-none items-center gap-2 border-b border-line bg-panel px-3 sm:gap-3">
-      <h1 className="flex min-w-0 items-baseline gap-2 text-sm font-semibold">
-        <span className="truncate max-md:hidden">Jira Operations – Alert Center</span>
-        <span className="text-subtle max-md:hidden" aria-hidden>
-          /
-        </span>
-        <span className="truncate font-medium text-muted">{title}</span>
-      </h1>
+    <header className="flex h-11 flex-none items-center gap-2 pl-1 sm:gap-3">
+      <h1 className="min-w-0 truncate text-title font-semibold tracking-tight">{title}</h1>
 
+      {/* Sample data says so, wherever the reader is. */}
       {demo && (
-        <span
-          className="flex flex-none items-center gap-1.5 rounded border border-warn/60 bg-warn-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-warn"
-          data-tip="Sample data. No connection to Jira."
-          data-tip-always=""
-        >
+        <span className="chip chip-warn h-6 text-label uppercase tracking-wider" data-tip="Sample data. No connection to Jira." data-tip-always="">
           <FlaskConical size={12} aria-hidden />
           <span className="max-sm:sr-only">Demo mode</span>
         </span>
@@ -121,7 +108,7 @@ export function TopBar(props: Readonly<TopBarProps>) {
       {props.scope}
       <MaintenanceIndicator />
 
-      <div className="ml-auto flex flex-none items-center gap-1.5">
+      <div className="cluster ml-auto">
         {props.showLiveControls !== false && (
           <>
             <SyncStatus meta={props.meta} isFetching={isFetching} requestError={props.requestError} />
@@ -130,7 +117,7 @@ export function TopBar(props: Readonly<TopBarProps>) {
               <select
                 value={refreshSeconds}
                 onChange={(event) => onRefreshSecondsChange(Number(event.target.value))}
-                className="h-7 rounded-md border border-line-strong bg-panel px-1.5 text-xs text-fg"
+                className="field field-pill h-7"
                 data-tip="Auto-refresh"
                 data-tip-always=""
               >
@@ -149,7 +136,7 @@ export function TopBar(props: Readonly<TopBarProps>) {
 
         {dashboard && (
           <>
-            <span className="mx-0.5 h-5 w-px bg-line max-sm:hidden" aria-hidden />
+            <span className="mx-1 h-5 w-px bg-line max-sm:hidden" aria-hidden />
             <button
               type="button"
               onClick={dashboard.onToggleCollapsed}
@@ -182,7 +169,7 @@ export function TopBar(props: Readonly<TopBarProps>) {
             aria-label="P1 alarm"
             data-tip={props.alarm.tip}
             data-tip-always=""
-            className={props.alarm.on ? 'flex size-7 items-center justify-center rounded-md border border-transparent text-crit hover:bg-hover' : iconButton()}
+            className={cn('icon-btn', props.alarm.on && 'text-crit hover:text-crit')}
           >
             {props.alarm.on ? <BellRing size={15} aria-hidden /> : <Bell size={15} aria-hidden />}
           </button>

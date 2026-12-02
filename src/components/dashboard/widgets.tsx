@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType, CSSProperties, ReactNode } from 'react';
 import { PRIORITIES, type Priority } from '../../../shared/types';
 import type { SetFieldId } from '../../config/filterFields';
 import type { SectionId } from '../../config/sections';
@@ -40,29 +40,30 @@ interface KpiProps {
 }
 
 const TONE: Record<NonNullable<KpiProps['tone']>, string> = {
-  crit: 'text-crit',
-  warn: 'text-warn',
-  info: 'text-info',
-  ok: 'text-ok',
+  crit: 'var(--crit)',
+  warn: 'var(--warn)',
+  info: 'var(--info)',
+  ok: 'var(--ok)',
 };
 
 function Kpi({ label, value, hint, tone, onClick }: KpiProps) {
   const alarming = tone === 'crit' && value > 0;
   const body = (
     <>
-      <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
+      <span className="truncate text-caption font-semibold text-muted">{label}</span>
       <span className="flex min-w-0 items-baseline gap-2">
-        <span className={cn('text-2xl font-semibold leading-none tabular-nums', value > 0 && tone ? TONE[tone] : 'text-fg')}>
+        <span className="fig" style={value > 0 && tone ? ({ '--fig-ink': TONE[tone], '--fig-lo': TONE[tone] } as CSSProperties) : undefined}>
           {value.toLocaleString()}
         </span>
-        {hint && <span className="min-w-0 truncate text-xs text-subtle">{hint}</span>}
+        {hint && <span className="min-w-0 truncate text-caption text-subtle">{hint}</span>}
       </span>
     </>
   );
+  // The one card that needs the reader is lit.
   const className = cn(
-    'flex h-full w-full min-w-0 flex-col justify-between rounded-md border bg-panel px-3 py-2 text-left',
-    alarming ? 'border-crit/60 shadow-[inset_3px_0_0_var(--crit)]' : 'border-line',
-    onClick && 'hover:bg-hover',
+    'card flex h-full w-full min-w-0 flex-col justify-between px-3.5 py-2.5 text-left transition-colors',
+    alarming && 'border-crit/40 bg-crit-soft',
+    onClick && !alarming && 'hover:bg-raised',
   );
   return onClick ? (
     <button type="button" onClick={onClick} className={className}>
@@ -75,9 +76,9 @@ function Kpi({ label, value, hint, tone, onClick }: KpiProps) {
 
 function Panel({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
   return (
-    <section className="flex h-full min-w-0 flex-col rounded-md border border-line bg-panel">
-      <h3 className="flex-none truncate px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{title}</h3>
-      <div className="min-h-0 flex-1 overflow-hidden px-1.5 pb-1.5">{children}</div>
+    <section className="card flex h-full min-w-0 flex-col">
+      <h3 className="label flex-none truncate px-3.5 pb-1 pt-2.5">{title}</h3>
+      <div className="min-h-0 flex-1 overflow-hidden px-2 pb-2">{children}</div>
     </section>
   );
 }
@@ -85,7 +86,7 @@ function Panel({ title, children }: Readonly<{ title: string; children: ReactNod
 const ROW = 24;
 
 function RankedList({ items, height, onPick, asBadge }: Readonly<{ items: Ranked[]; height: number; onPick: (name: string) => void; asBadge?: boolean }>) {
-  if (items.length === 0) return <p className="px-1.5 py-1 text-xs text-subtle">None</p>;
+  if (items.length === 0) return <p className="px-1.5 py-1 text-caption text-subtle">None</p>;
   const rows = Math.max(1, Math.floor((height - 30) / ROW));
   const max = items[0].count;
   return (
@@ -95,10 +96,10 @@ function RankedList({ items, height, onPick, asBadge }: Readonly<{ items: Ranked
           <button
             type="button"
             onClick={() => onPick(item.name)}
-            className="flex w-full items-center gap-2 rounded px-1.5 hover:bg-hover"
+            className="flex w-full items-center gap-2 rounded-ctl px-1.5 hover:bg-tile-hover"
             style={{ height: ROW }}
           >
-            <span className="flex w-2/5 min-w-0 flex-none items-center text-left text-xs">
+            <span className="flex w-2/5 min-w-0 flex-none items-center text-left text-caption">
               {asBadge ? <CustomerBadge name={item.name} className="shrink" /> : <span className="truncate">{item.name}</span>}
             </span>
             <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hover" aria-hidden>
@@ -107,7 +108,7 @@ function RankedList({ items, height, onPick, asBadge }: Readonly<{ items: Ranked
                 <span className="h-full flex-1 bg-accent/70" />
               </span>
             </span>
-            <span className="w-7 flex-none text-right text-xs font-semibold tabular-nums">{item.count}</span>
+            <span className="w-7 flex-none text-right text-caption font-semibold tabular-nums">{item.count}</span>
           </button>
         </li>
       ))}
@@ -132,9 +133,9 @@ function PriorityBreakdown({ stats, actions }: Readonly<Pick<WidgetProps, 'stats
         <ul className="flex flex-wrap gap-x-3 gap-y-1">
           {PRIORITIES.map((p) => (
             <li key={p}>
-              <button type="button" onClick={() => actions.filterBy('priority', p)} className="flex items-center gap-1.5 rounded px-1 py-0.5 hover:bg-hover">
+              <button type="button" onClick={() => actions.filterBy('priority', p)} className="flex items-center gap-1.5 rounded-full px-1 py-0.5 hover:bg-tile-hover">
                 <PriorityBadge priority={p} />
-                <span className="text-xs font-semibold tabular-nums">{stats.byPriority[p]}</span>
+                <span className="text-caption font-semibold tabular-nums">{stats.byPriority[p]}</span>
               </button>
             </li>
           ))}
@@ -150,7 +151,7 @@ function Attention({ stats, height, actions }: Readonly<Pick<WidgetProps, 'stats
   return (
     <Panel title="Waiting longest">
       {stats.attention.length === 0 ? (
-        <p className="px-1.5 py-1 text-xs text-subtle">Nothing waiting</p>
+        <p className="px-1.5 py-1 text-caption text-subtle">Nothing waiting</p>
       ) : (
         <ul>
           {stats.attention.slice(0, rows).map((alert) => (
@@ -158,15 +159,15 @@ function Attention({ stats, height, actions }: Readonly<Pick<WidgetProps, 'stats
               <button
                 type="button"
                 onClick={() => actions.openAlert(alert.id)}
-                className="flex w-full items-center gap-2 rounded px-1.5 text-left hover:bg-hover"
+                className="flex w-full items-center gap-2 rounded-ctl px-1.5 text-left hover:bg-tile-hover"
                 style={{ height: ROW }}
               >
                 <PriorityBadge priority={alert.priority} />
-                <span className="min-w-0 flex-1 truncate text-xs" data-tip={alert.summary}>
+                <span className="min-w-0 flex-1 truncate text-caption" data-tip={alert.summary}>
                   {alert.summary}
                 </span>
                 {alert.customers[0] && <CustomerBadge name={alert.customers[0]} className="max-w-28 shrink" />}
-                <span className="w-14 flex-none text-right text-xs tabular-nums text-muted">{formatAge(alert.createdAt, now)}</span>
+                <span className="w-14 flex-none text-right text-caption tabular-nums text-muted">{formatAge(alert.createdAt, now)}</span>
               </button>
             </li>
           ))}

@@ -103,9 +103,9 @@ type View =
   | { kind: 'confirm'; request: BulkRequest; name?: string; targets: Alert[]; skipped: number };
 
 const itemClass =
-  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-fg hover:bg-hover active:bg-line focus-visible:bg-hover focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent';
+  'menu-item flex items-center gap-2 text-fg focus-visible:bg-hover focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent';
 const smallIconButton =
-  'inline-flex size-6 flex-none items-center justify-center rounded text-muted hover:bg-hover hover:text-fg active:bg-line';
+  'icon-btn icon-btn-sm inline-flex';
 
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
@@ -123,7 +123,7 @@ function TextActionPicker({ action, onPick }: Readonly<{ action: 'addNote' | 'ad
     if (!valid) return;
     onPick(action === 'addNote' ? { action, note } : { action, tags });
   };
-  const field = 'w-full rounded-md border border-line-strong bg-panel px-2 text-xs text-fg placeholder:text-subtle hover:border-muted focus:border-accent focus:outline-none';
+  const field = 'field w-full';
   return (
     <form
       className="grid w-64 gap-2 p-2"
@@ -162,7 +162,7 @@ function TextActionPicker({ action, onPick }: Readonly<{ action: 'addNote' | 'ad
         />
       )}
       {overLimit && (
-        <p role="alert" className="text-[11px] text-crit">
+        <p role="alert" className="text-label text-crit">
           Up to {TAGS_MAX_PER_REQUEST} tags, {TAG_MAX_LENGTH} characters each
         </p>
       )}
@@ -217,7 +217,7 @@ function MenuItemButton({ item, showCount, hints, onActivate }: Readonly<{ item:
       <span className="min-w-0 flex-1 truncate pr-3">{item.label}</span>
       {showCount && item.id !== 'open' && <span className="min-w-[2ch] text-right tabular-nums text-muted">{item.count}</span>}
       {hints && (
-        <kbd aria-hidden="true" className="w-3 flex-none text-center font-sans text-[11px] text-subtle">
+        <kbd aria-hidden="true" className="w-3 flex-none text-center font-sans text-label text-subtle">
           {hint ?? ''}
         </kbd>
       )}
@@ -430,7 +430,7 @@ export function AlertMenu({
   if (view.kind === 'list') {
     content = (
       <div role="menu" aria-label="Alert actions" aria-describedby={anyBackendOff ? `${countId} ${footId}` : countId} className="grid">
-        <div id={countId} aria-hidden="true" className="px-2 pb-1 pt-0.5 text-[11px] font-semibold tabular-nums text-muted">
+        <div id={countId} aria-hidden="true" className="px-2 pb-1 pt-0.5 text-label font-semibold tabular-nums text-muted">
           {selected.length} selected
         </div>
         {items.map((group, index) => (
@@ -442,7 +442,7 @@ export function AlertMenu({
           </Fragment>
         ))}
         {anyBackendOff && (
-          <div id={footId} aria-hidden="true" className="mt-1 border-t border-line px-2 pb-0.5 pt-1.5 text-[11px] text-muted">
+          <div id={footId} aria-hidden="true" className="mt-1 border-t border-line px-2 pb-0.5 pt-1.5 text-label text-muted">
             Disabled actions must be enabled in the backend.
           </div>
         )}
@@ -457,7 +457,7 @@ export function AlertMenu({
           {questionText(view.request, view.targets.length, view.name)}
         </p>
         {(view.skipped > 0 || caveat) && (
-          <p className="text-[11px] text-muted">
+          <p className="text-label text-muted">
             {view.skipped > 0 && (
               <span data-tip="Not applicable or closed" data-tip-always="">
                 {view.skipped} skipped
@@ -496,11 +496,11 @@ export function AlertMenu({
             <ChevronLeft size={14} aria-hidden />
           </button>
           <span className="font-semibold">{ACTION_LABEL[action]}</span>
-          <span className="ml-auto pr-1.5 text-[11px] tabular-nums text-muted">{selected.length} selected</span>
+          <span className="ml-auto pr-1.5 text-label tabular-nums text-muted">{selected.length} selected</span>
         </div>
         <div data-view-body="">
           {(action === 'addResponder' || action === 'escalate') && many && (
-            <p className="px-2 pt-1.5 text-[11px] text-muted" data-tip="Choices come from the first selected alert; Jira may refuse them for the others." data-tip-always="">
+            <p className="px-2 pt-1.5 text-label text-muted" data-tip="Choices come from the first selected alert; Jira may refuse them for the others." data-tip-always="">
               From the first alert
             </p>
           )}
@@ -521,7 +521,7 @@ export function AlertMenu({
       ref={ref}
       data-context-menu=""
       tabIndex={-1}
-      className="fixed z-50 max-h-[calc(100vh-16px)] w-max min-w-56 max-w-[calc(100vw-16px)] overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-xs text-fg shadow-pop focus-visible:outline-none"
+      className="menu fixed z-50 max-h-[calc(100vh-16px)] w-max min-w-56 max-w-[calc(100vw-16px)] overflow-y-auto p-1 text-caption text-fg focus-visible:outline-none"
       style={{ left: menu.anchor.kind === 'point' ? menu.anchor.x : menu.anchor.left, top: menu.anchor.kind === 'point' ? menu.anchor.y : menu.anchor.bottom }}
       onKeyDown={onKeyDown}
       onBlur={(event) => {

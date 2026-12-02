@@ -23,7 +23,7 @@ interface DetailPanelProps {
 function Field({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
     <>
-      <dt className="py-1 text-xs text-muted">{label}</dt>
+      <dt className="py-1 text-caption text-muted">{label}</dt>
       <dd className="min-w-0 break-words py-1">{children}</dd>
     </>
   );
@@ -32,7 +32,7 @@ function Field({ label, children }: Readonly<{ label: string; children: ReactNod
 function Section({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
   return (
     <section className="border-t border-line px-4 py-3">
-      <h3 className="pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{title}</h3>
+      <h3 className="pb-1.5 text-label font-semibold uppercase tracking-wide text-muted">{title}</h3>
       {children}
     </section>
   );
@@ -64,7 +64,7 @@ function CopyButton({ value, label }: Readonly<{ value: string; label: string }>
       onClick={() => {
         void navigator.clipboard?.writeText(value).then(() => setCopied(true));
       }}
-      className="rounded p-1 text-subtle hover:bg-hover hover:text-fg"
+      className="icon-btn icon-btn-sm"
     >
       {copied ? <Check size={13} aria-hidden className="text-ok" /> : <Copy size={13} aria-hidden />}
     </button>
@@ -80,7 +80,7 @@ function WatchButton({ id, watched }: Readonly<{ id: string; watched: boolean }>
       aria-label={watched ? 'Stop watching' : 'Watch'}
       data-tip={watched ? 'Watching · W' : 'Watch · W'}
       data-tip-always=""
-      className={watched ? 'flex-none rounded p-1 text-warn hover:bg-hover' : 'flex-none rounded p-1 text-muted hover:bg-hover hover:text-fg'}
+      className={watched ? 'icon-btn icon-btn-sm text-warn' : 'icon-btn icon-btn-sm'}
     >
       <Star size={15} aria-hidden fill={watched ? 'currentColor' : 'none'} />
     </button>
@@ -99,7 +99,7 @@ function JiraLink({ url, compact }: Readonly<{ url: string | null; compact: bool
         aria-label="Open in Jira"
         data-tip="Open in Jira · O"
         data-tip-always=""
-        className="flex h-7 items-center gap-1.5 rounded-md bg-accent px-2.5 text-xs font-semibold text-on-accent hover:opacity-90"
+        className="btn btn-primary gap-1.5"
       >
         <ExternalLink size={13} aria-hidden />
         {text}
@@ -113,7 +113,7 @@ function JiraLink({ url, compact }: Readonly<{ url: string | null; compact: bool
       data-tip="Not available in demo mode"
       data-tip-always=""
       aria-label="Open in Jira"
-      className="flex h-7 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-xs font-semibold text-subtle"
+      className="btn gap-1.5"
     >
       <ExternalLink size={13} aria-hidden />
       {text}
@@ -184,7 +184,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
   }, [onClose, alertId, url]);
 
   const closeButton = (
-    <button type="button" onClick={onClose} aria-label="Close details" className="flex-none rounded p-1 text-muted hover:bg-hover hover:text-fg">
+    <button type="button" onClick={onClose} aria-label="Close details" className="icon-btn icon-btn-sm">
       <X size={16} aria-hidden />
     </button>
   );
@@ -193,7 +193,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
     return (
       <aside aria-label="Alert details" className="detail-panel">
         <div className="flex items-center justify-between px-4 py-3">
-          <span className="text-sm text-muted">
+          <span className="text-body text-muted">
             {detailQuery.isPending ? 'Loading alert…' : (detailQuery.error?.message ?? 'Alert not found.')}
           </span>
           {closeButton}
@@ -215,7 +215,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
         <div className="flex items-center gap-2">
           <PriorityBadge priority={base.priority} />
           <StatusBadge status={base.status} />
-          {base.tinyId && <span className="font-mono text-xs text-subtle">#{base.tinyId}</span>}
+          {base.tinyId && <span className="font-mono text-caption text-subtle">#{base.tinyId}</span>}
           <MaintenanceBadge integrationName={base.integrationName} />
           <span className="ml-auto" />
           {runbook && (
@@ -226,7 +226,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
               aria-label="Open runbook"
               data-tip="Runbook"
               data-tip-always=""
-              className="flex-none rounded p-1 text-muted hover:bg-hover hover:text-fg"
+              className="icon-btn icon-btn-sm"
             >
               <BookOpen size={15} aria-hidden />
             </a>
@@ -234,7 +234,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
           <WatchButton id={base.id} watched={watched} />
           {closeButton}
         </div>
-        <h2 className="mt-2 break-words text-[15px] font-semibold leading-snug">{base.summary}</h2>
+        <h2 className="mt-2 break-words text-section font-semibold leading-snug">{base.summary}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-1">
           <JiraLink url={base.url} compact={compact} />
           {alertActionsOn && <AlertActions alert={base} allowed={allowed} run={runner.run} busy={runner.busy} customActions={detail?.actions ?? []} />}
@@ -247,7 +247,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
           {base.customers.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {base.customers.map((customer) => (
-                <CustomerBadge key={customer} name={customer} className="!text-[13px] !leading-[22px]" />
+                <CustomerBadge key={customer} name={customer} className="!text-table !leading-[22px]" />
               ))}
             </div>
           ) : (
@@ -258,7 +258,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
         <Section title="Details">
           <dl className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3">
             <Field label="Service">{base.service ?? <span className="text-subtle">–</span>}</Field>
-            <Field label="Assignee">{base.assignee ?? <span className="font-medium text-warn">Unassigned</span>}</Field>
+            <Field label="Assignee">{base.assignee ?? <span className="text-warn">Unassigned</span>}</Field>
             <Field label="Responders">
               {responders.length > 0 ? (
                 responders.map((r) => r.name ?? (r.type === 'user' && r.id === me?.accountId ? me.displayName : `${r.type} ${r.id.slice(0, 8)}`)).join(', ')
@@ -312,7 +312,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
 
         <Section title="Description">
           <Description loading={loading} text={detail?.description} error={detailQuery.error} />
-          {detail?.detailError && <p className="mt-2 text-xs text-warn">{detail.detailError}</p>}
+          {detail?.detailError && <p className="mt-2 text-caption text-warn">{detail.detailError}</p>}
         </Section>
 
         <NotesSection alertId={alertId} canAdd={allowed.has('addNote')} canEdit={allowed.has('editNote')} canDelete={allowed.has('deleteNote')} run={runner.run} busy={runner.busy} />
@@ -330,7 +330,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
             {detail && detail.actions.length > 0 && <Field label="Actions">{detail.actions.join(', ')}</Field>}
             <Field label="Alert ID">
               <span className="flex items-center gap-1">
-                <span className="truncate font-mono text-xs">{base.id}</span>
+                <span className="truncate font-mono text-caption">{base.id}</span>
                 <CopyButton value={base.id} label="Copy alert ID" />
               </span>
             </Field>

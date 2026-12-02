@@ -9,8 +9,8 @@ import { HistoryAnalysis, InfoTip } from './HistoryAnalysis';
 import { HistoryInvestigationsMenu } from './HistoryInvestigationsMenu';
 import { HistoryTable } from './HistoryTable';
 
-const button = 'rounded-md border border-line-strong px-2.5 py-1 text-xs font-medium hover:bg-hover disabled:opacity-50';
-const dateInput = 'rounded-md border border-line-strong bg-panel px-2 py-1 text-fg';
+const button = 'btn';
+const dateInput = 'field';
 const ABOUT = 'Search retained alerts by creation date, including closed alerts. Dates are in UTC.\nHistory loads on demand and does not change the live dashboard.';
 
 export function HistoryView() {
@@ -78,10 +78,10 @@ export function HistoryView() {
   };
 
   return (
-    <main className="flex min-h-0 flex-1 flex-col">
+    <main className="card flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex-none space-y-3 border-b border-line p-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <form className="flex flex-wrap items-end gap-2 text-sm" onSubmit={(event) => {
+          <form className="flex flex-wrap items-end gap-2 text-body" onSubmit={(event) => {
             event.preventDefault();
             const start = parseUtcDate(from);
             const end = parseUtcDate(to);
@@ -108,7 +108,7 @@ export function HistoryView() {
             </label>
             <button type="button" className={button} onClick={() => { const range = previousCalendarMonth(Date.now()); setFrom(range.from); setTo(range.to); setInputError(''); }}>Last month</button>
             <button type="button" className={button} onClick={() => { setFrom(earliest); setTo(today); setInputError(''); }}>Past 12 months</button>
-            <button type="submit" className="rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent">Load history</button>
+            <button type="submit" className="btn btn-primary">Load history</button>
             <button type="submit" value="analysis" className={button}>Analyze</button>
             <InfoTip text={ABOUT} className="h-7 px-0.5" />
           </form>
@@ -119,7 +119,7 @@ export function HistoryView() {
             onActiveChange={setActiveInvestigation}
           />
         </div>
-        {inputError && <p role="alert" className="text-sm text-crit">{inputError}</p>}
+        {inputError && <p role="alert" className="text-body text-crit">{inputError}</p>}
       </div>
 
       {selected && analysis ? (
@@ -134,7 +134,7 @@ export function HistoryView() {
       ) : selected && (
         <>
           <div className="flex flex-none flex-wrap items-center gap-2 border-b border-line p-3">
-            <strong className="mr-auto text-sm">{formatUtcRange(selected.from, selected.to)} (UTC)</strong>
+            <strong className="mr-auto text-body">{formatUtcRange(selected.from, selected.to)} (UTC)</strong>
             {windows.length > 1 && (
               <>
                 <button type="button" className={button} disabled={period === 0} onClick={() => changePeriod(period - 1)}>Newer dates</button>
@@ -142,24 +142,24 @@ export function HistoryView() {
               </>
             )}
             <button type="button" className={button} disabled={offset === 0} onClick={() => setOffset(offset - HISTORY_PAGE_SIZE)}>Previous page</button>
-            <span className="text-xs tabular-nums text-muted">Page {offset / HISTORY_PAGE_SIZE + 1}</span>
+            <span className="text-caption tabular-nums text-muted">Page {offset / HISTORY_PAGE_SIZE + 1}</span>
             <button type="button" className={button} disabled={!result?.hasNext} onClick={() => setOffset(offset + HISTORY_PAGE_SIZE)}>Next page</button>
           </div>
-          {query.isFetching && <output className="block p-3 text-sm text-muted">Loading history…</output>}
+          {query.isFetching && <output className="block p-3 text-body text-muted">Loading history…</output>}
           {query.error && (
-            <div role="alert" className="flex flex-wrap items-center gap-2 p-3 text-sm text-crit">
+            <div role="alert" className="flex flex-wrap items-center gap-2 p-3 text-body text-crit">
               {query.error.message}
               <button type="button" className={button} disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</button>
             </div>
           )}
           {result?.truncated && (
-            <output className="block bg-warn-soft p-3 text-sm text-warn">
+            <output className="block bg-warn-soft p-3 text-body text-warn">
               This date window exceeds the pagination limit. Select a shorter range to see all available alerts.
             </output>
           )}
-          {!!result?.skipped && <output className="block p-3 text-sm text-warn">Some alert records could not be read on this page.</output>}
+          {!!result?.skipped && <output className="block p-3 text-body text-warn">Some alert records could not be read on this page.</output>}
           {result && (result.alerts.length === 0 ? (
-            <p className="p-3 text-sm text-muted">No displayable alerts on this page.</p>
+            <p className="p-3 text-body text-muted">No displayable alerts on this page.</p>
           ) : (
             <HistoryTable key={`${selected.from}/${selected.to}/${offset}`} alerts={result.alerts} />
           ))}

@@ -28,7 +28,7 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
         <div role="alert" className="max-w-md text-center">
           <TriangleAlert size={28} aria-hidden className="mx-auto text-crit" />
           <p className="mt-2 font-semibold">This page could not be loaded</p>
-          <button type="button" onClick={() => location.reload()} className="mt-3 h-7 rounded-md bg-accent px-3 text-xs font-semibold text-on-accent">
+          <button type="button" onClick={() => location.reload()} className="btn btn-primary mt-3">
             Reload
           </button>
         </div>

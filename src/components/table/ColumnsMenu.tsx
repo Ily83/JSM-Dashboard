@@ -12,10 +12,7 @@ function columnsTrigger(hiddenCount: number): ComponentProps<typeof Popover>['tr
     <button
       type="button"
       {...props}
-      className={cn(
-        'flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs font-medium',
-        open ? 'border-accent bg-accent-soft text-fg' : 'border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg',
-      )}
+      className={cn('pill', hiddenCount > 0 && 'is-on', open && 'is-open')}
     >
       <Columns3 size={14} aria-hidden />
       Columns
@@ -43,7 +40,7 @@ export function ColumnsMenu() {
               const info = COLUMN_INFO[id];
               const visible = prefs.columnVisibility[id] !== false;
               return (
-                <li key={id} className="flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-hover">
+                <li key={id} className="menu-item flex items-center gap-1 py-0 pr-1">
                   <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1">
                     <input
                       type="checkbox"
@@ -59,7 +56,7 @@ export function ColumnsMenu() {
                     aria-label={`Move ${info.label} left`}
                     disabled={index === 0}
                     onClick={() => moveColumn(id, -1)}
-                    className="rounded p-1 text-muted hover:bg-line hover:text-fg disabled:opacity-30"
+                    className="icon-btn icon-btn-sm"
                   >
                     <ArrowUp size={13} aria-hidden />
                   </button>
@@ -68,7 +65,7 @@ export function ColumnsMenu() {
                     aria-label={`Move ${info.label} right`}
                     disabled={index === prefs.columnOrder.length - 1}
                     onClick={() => moveColumn(id, 1)}
-                    className="rounded p-1 text-muted hover:bg-line hover:text-fg disabled:opacity-30"
+                    className="icon-btn icon-btn-sm"
                   >
                     <ArrowDown size={13} aria-hidden />
                   </button>
@@ -77,11 +74,11 @@ export function ColumnsMenu() {
             })}
           </ul>
           <div className="mt-1 flex items-center justify-between border-t border-line px-1.5 pt-1.5">
-            <span className="text-[11px] text-subtle">Drag a header to move it, drag its edge to resize.</span>
+            <span className="text-label text-subtle">Drag a header to move it, drag its edge to resize.</span>
             <button
               type="button"
               onClick={() => tableLayoutStore.set(DEFAULT_TABLE_LAYOUT())}
-              className="flex flex-none items-center gap-1 rounded px-1.5 py-1 text-xs font-medium text-accent hover:bg-hover"
+              className="btn btn-link btn-sm gap-1"
             >
               <RotateCcw size={12} aria-hidden />
               Reset

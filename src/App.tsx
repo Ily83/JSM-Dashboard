@@ -42,7 +42,7 @@ const WorkflowsView = lazy(() => import('./components/WorkflowsView').then((m) =
 const NotificationsView = lazy(() => import('./components/NotificationsView').then((m) => ({ default: m.NotificationsView })));
 const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
 const PAGE_FALLBACK = (
-  <div className="grid min-h-0 flex-1 content-start gap-2 p-4" aria-busy="true">
+  <div className="card grid min-h-0 flex-1 content-start gap-2 p-4" aria-busy="true">
     <div className="skeleton h-5 w-1/3" />
     <div className="skeleton h-5 w-2/3" />
     <div className="skeleton h-5 w-1/2" />
@@ -223,7 +223,7 @@ export function App() {
   const staleNotice = staleNoticeText(meta, loadedAlerts.length > 0, requestError);
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full gap-3 p-3 max-md:gap-2 max-md:p-2">
       <Sidebar
         route={route}
         counts={sectionCounts}
@@ -235,7 +235,7 @@ export function App() {
         defaultViewId={views.defaultViewId}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 max-md:gap-2">
         <TopBar
           title={pageTitle(route.page, views, section.label)}
           demo={(meta?.mode ?? status.data?.mode) === 'demo'}
@@ -272,16 +272,16 @@ export function App() {
         />
 
         {!onHistory && staleNotice && (
-          <div role="alert" className="flex flex-none items-center gap-2 border-b border-crit/40 bg-crit-soft px-3 py-1.5 text-xs">
+          <div role="alert" className="banner banner-crit">
             <TriangleAlert size={14} aria-hidden className="flex-none text-crit" />
             <span className="min-w-0 flex-1">{staleNotice}</span>
-            <button type="button" onClick={alertsQuery.refresh} className="flex-none rounded px-2 py-0.5 font-semibold text-accent hover:bg-hover">
+            <button type="button" onClick={alertsQuery.refresh} className="btn btn-sm">
               Retry
             </button>
           </div>
         )}
         {!onHistory && meta?.truncated && (
-          <output className="block flex-none border-b border-warn/40 bg-warn-soft px-3 py-1.5 text-xs">
+          <output className="banner banner-warn block">
             {status.data ? `Jira holds more open alerts than the configured limit. Showing the newest ${status.data.limits.maxOpenAlerts.toLocaleString()}.` : 'The live list is limited to the newest open alerts.'}{' '}
             <a href="#/history" className="font-semibold underline">Browse alert history</a>
           </output>
@@ -303,8 +303,8 @@ export function App() {
         </Suspense>
         </PageErrorBoundary>
         {route.page === 'alerts' && (
-          <div className="relative flex min-h-0 flex-1">
-            <main className="flex min-w-0 flex-1 flex-col">
+          <div className="relative flex min-h-0 flex-1 gap-3">
+            <main className="flex min-w-0 flex-1 flex-col gap-3 max-md:gap-2">
               <Dashboard
                 stats={stats}
                 density={prefs.density}
@@ -312,7 +312,8 @@ export function App() {
                 onDoneEditing={() => setEditingDashboard(false)}
                 actions={widgetActions}
               />
-              <div className="mt-2 flex min-h-0 flex-1 flex-col">
+              {/* One list card: the search and filters, the actions on a selection, then the rows. */}
+              <div className="card flex min-h-0 flex-1 flex-col overflow-hidden">
                 <FilterBar
                   section={section}
                   facets={facets}
@@ -334,7 +335,7 @@ export function App() {
                     aria-label={`Density: ${prefs.density}. Switch to ${nextDensity}.`}
                     data-tip={`Density: ${prefs.density}`}
                     data-tip-always=""
-                    className="flex size-7 items-center justify-center rounded-md border border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg"
+                    className="icon-btn icon-btn-line"
                   >
                     <DensityIcon size={15} aria-hidden />
                   </button>
@@ -345,10 +346,7 @@ export function App() {
                     aria-label="Group repeats"
                     data-tip={prefs.groupRepeats ? 'Grouping repeats' : 'Group repeats'}
                     data-tip-always=""
-                    className={cn(
-                      'flex size-7 items-center justify-center rounded-md border hover:bg-hover hover:text-fg',
-                      prefs.groupRepeats ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong bg-panel text-muted',
-                    )}
+                    className={cn('icon-btn icon-btn-line', prefs.groupRepeats && 'is-on')}
                   >
                     <Layers size={15} aria-hidden />
                   </button>
