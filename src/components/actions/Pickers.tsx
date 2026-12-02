@@ -13,11 +13,11 @@ import { primaryButton } from '../ui/buttons';
  * Each picker calls `onPick` once and the caller closes the pop-over.
  */
 
-const input = 'h-7 w-full rounded-md border border-line-strong bg-panel px-2 text-xs text-fg placeholder:text-subtle hover:border-muted focus:border-accent focus:outline-none';
-const option = 'flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs hover:bg-hover active:bg-line disabled:cursor-not-allowed disabled:opacity-50';
+const input = 'field w-full';
+const option = 'menu-item flex items-center gap-2';
 
 function Status({ children }: Readonly<{ children: ReactNode }>) {
-  return <p className="px-2 py-1.5 text-xs text-subtle">{children}</p>;
+  return <p className="px-2 py-1.5 text-caption text-subtle">{children}</p>;
 }
 
 function OptionList({
@@ -41,7 +41,7 @@ function OptionList({
       </Status>
     );
   }
-  if (error) return <p className="px-2 py-1.5 text-xs text-crit">{error.message}</p>;
+  if (error) return <p className="px-2 py-1.5 text-caption text-crit">{error.message}</p>;
   if (!items || items.length === 0) return <Status>{empty}</Status>;
   return (
     <ul className="max-h-56 overflow-y-auto">
@@ -188,7 +188,7 @@ export function ResponderPicker({ alert, onPick }: Readonly<{ alert: Alert; onPi
   const [tab, setTab] = useState<ResponderTarget['type']>('team');
   return (
     <div className="w-72 p-2">
-      <div role="tablist" aria-label="Responder type" className="mb-2 flex gap-0.5 rounded-md bg-raised p-0.5">
+      <div role="tablist" aria-label="Responder type" className="seg mb-2 flex w-full flex-nowrap">
         {RESPONDER_TABS.map((t) => (
           <button
             key={t.id}
@@ -196,7 +196,7 @@ export function ResponderPicker({ alert, onPick }: Readonly<{ alert: Alert; onPi
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={cn('flex-1 rounded px-1.5 py-1 text-[11px] font-medium', tab === t.id ? 'bg-panel text-fg shadow-sm' : 'text-muted hover:text-fg')}
+            className="seg-item h-6 flex-1 px-1.5 text-label"
           >
             {t.label}
           </button>
@@ -245,7 +245,7 @@ export function SnoozePicker({ onPick }: Readonly<{ onPick: (endTime: string) =>
           <button
             key={preset.minutes}
             type="button"
-            className="h-7 rounded-md border border-line-strong text-xs font-medium hover:bg-hover active:bg-line"
+            className="btn"
             onClick={() => onPick(new Date(Date.now() + preset.minutes * 60_000).toISOString())}
           >
             {preset.label}
@@ -281,7 +281,7 @@ export function PriorityPicker({ current, onPick }: Readonly<{ current?: Priorit
           aria-pressed={p === current}
           disabled={p === current}
           onClick={() => onPick(p)}
-          className="rounded-md p-1 hover:bg-hover disabled:cursor-default disabled:bg-accent-soft"
+          className="icon-btn icon-btn-sm disabled:cursor-default disabled:bg-accent-soft"
         >
           <PriorityBadge priority={p} />
         </button>

@@ -13,10 +13,7 @@ function renderViewsButton(props: PopoverTriggerProps, open: boolean, active: Sa
     <button
       type="button"
       {...props}
-      className={cn(
-        'flex h-7 max-w-56 items-center gap-1.5 rounded-md border px-2 text-xs font-medium',
-        open ? 'border-accent bg-accent-soft text-fg' : 'border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg',
-      )}
+      className={cn('pill max-w-56', active && 'is-on', open && 'is-open')}
     >
       <Bookmark size={14} aria-hidden className={cn('flex-none', active && 'fill-current text-accent')} />
       <span className="truncate">{active ? active.name : 'Views'}</span>
@@ -44,22 +41,22 @@ export function ViewsMenu({ section }: Readonly<{ section: SectionId }>) {
       {(close) => (
         <div className="flex max-h-[70vh] flex-col">
           <ul className="min-h-0 flex-1 overflow-auto p-1">
-            {views.saved.length === 0 && <li className="px-2 py-2 text-xs text-subtle">No saved views</li>}
+            {views.saved.length === 0 && <li className="px-2 py-2 text-caption text-subtle">No saved views</li>}
             {views.saved.map((view) => {
               const isDefault = views.defaultViewId === view.id;
               return (
-                <li key={view.id} className="group flex items-center rounded hover:bg-hover">
+                <li key={view.id} className="menu-item group flex items-center py-0 pl-0 pr-1">
                   <button
                     type="button"
                     onClick={() => {
                       applyView(view.id);
                       close();
                     }}
-                    className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-2 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-ctl py-1.5 pl-2.5 text-left"
                   >
                     <Check size={13} aria-hidden className={cn('flex-none text-accent', view.id !== views.activeViewId && 'invisible')} />
                     <span className="min-w-0 flex-1 truncate">{view.name}</span>
-                    <span className="flex-none text-[11px] text-subtle">{SECTIONS[view.section].label.replace(' Alerts', '')}</span>
+                    <span className="flex-none text-label text-subtle">{SECTIONS[view.section].label.replace(' Alerts', '')}</span>
                   </button>
                   <button
                     type="button"
@@ -69,7 +66,7 @@ export function ViewsMenu({ section }: Readonly<{ section: SectionId }>) {
                     data-tip-always=""
                     onClick={() => setDefaultView(isDefault ? null : view.id)}
                     className={cn(
-                      'mx-1 flex-none rounded p-1',
+                      'icon-btn icon-btn-sm',
                       isDefault ? 'text-warn' : 'text-subtle opacity-0 hover:text-fg focus-visible:opacity-100 group-hover:opacity-100',
                     )}
                   >
@@ -88,7 +85,7 @@ export function ViewsMenu({ section }: Readonly<{ section: SectionId }>) {
                   updateView(active.id, section);
                   close();
                 }}
-                className="flex items-center gap-1.5 rounded border border-line-strong px-2 py-1 text-left text-xs font-medium hover:bg-hover"
+                className="btn gap-1.5"
               >
                 <Save size={13} aria-hidden className="flex-none" />
                 <span className="truncate">Save changes to “{active.name}”</span>
@@ -111,17 +108,17 @@ export function ViewsMenu({ section }: Readonly<{ section: SectionId }>) {
                   maxLength={80}
                   placeholder="New view name"
                   aria-label="New view name"
-                  className="h-7 min-w-0 flex-1 rounded border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle"
+                  className="field min-w-0 flex-1"
                 />
                 <button
                   type="submit"
                   disabled={!name.trim()}
-                  className="h-7 flex-none rounded bg-accent px-2.5 text-xs font-semibold text-on-accent disabled:opacity-40"
+                  className="btn btn-primary"
                 >
                   Save
                 </button>
               </div>
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
+              <label className="flex cursor-pointer items-center gap-2 text-caption text-muted">
                 <input type="checkbox" className="size-3.5 accent-(--accent)" checked={includeLayout} onChange={(event) => setIncludeLayout(event.target.checked)} />
                 {'Include columns and dashboard layout'}
               </label>
@@ -132,7 +129,7 @@ export function ViewsMenu({ section }: Readonly<{ section: SectionId }>) {
                 navigate({ page: 'settings' });
                 close();
               }}
-              className="flex items-center gap-1.5 rounded px-1 py-1 text-left text-xs text-accent hover:bg-hover"
+              className="btn btn-link btn-sm gap-1.5"
             >
               <Settings2 size={13} aria-hidden />
               Manage views

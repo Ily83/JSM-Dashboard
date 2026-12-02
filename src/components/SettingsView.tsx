@@ -47,14 +47,14 @@ import { SignOutButton } from './SignOutButton';
 
 function Card({ id, title, action, children }: Readonly<{ id: string; title: string; action?: ReactNode; children: ReactNode }>) {
   return (
-    <section aria-labelledby={`settings-${id}`} className="rounded-lg border border-line bg-panel">
-      <div className="flex h-10 items-center justify-between border-b border-line px-4">
-        <h2 id={`settings-${id}`} className="text-[13px] font-semibold">
+    <section aria-labelledby={`settings-${id}`} className="card">
+      <div className="flex min-h-11 items-center justify-between px-4 pt-2">
+        <h2 id={`settings-${id}`} className="text-section font-semibold">
           {title}
         </h2>
         {action}
       </div>
-      <div className="p-4">{children}</div>
+      <div className="p-4 pt-2">{children}</div>
     </section>
   );
 }
@@ -63,8 +63,8 @@ function Row({ label, hint, children }: Readonly<{ label: string; hint?: string;
   return (
     <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1">
       <div className="min-w-0">
-        <div className="font-medium">{label}</div>
-        {hint && <div className="text-xs text-subtle">{hint}</div>}
+        <div className="font-semibold">{label}</div>
+        {hint && <div className="text-caption text-subtle">{hint}</div>}
       </div>
       <div className="flex flex-none items-center gap-2">{children}</div>
     </div>
@@ -73,7 +73,7 @@ function Row({ label, hint, children }: Readonly<{ label: string; hint?: string;
 
 function Segmented<T extends string | number>({ value, options, onChange, label }: Readonly<{ value: T; options: Array<{ value: T; label: string }>; onChange: (value: T) => void; label: string }>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex overflow-hidden rounded-md border border-line-strong">
+    <div role="radiogroup" aria-label={label} className="seg">
       {options.map((option) => (
         <button
           key={String(option.value)}
@@ -81,10 +81,7 @@ function Segmented<T extends string | number>({ value, options, onChange, label 
           role="radio"
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
-          className={cn(
-            'h-7 border-r border-line-strong px-2.5 text-xs font-medium last:border-r-0',
-            value === option.value ? 'bg-accent text-on-accent' : 'text-muted hover:bg-hover hover:text-fg',
-          )}
+          className="seg-item"
         >
           {option.label}
         </button>
@@ -108,7 +105,7 @@ function Toggle({ checked, onChange, label }: Readonly<{ checked: boolean; onCha
   );
 }
 
-const resetButton = 'flex items-center gap-1 rounded px-1.5 py-1 text-xs font-medium text-accent hover:bg-hover';
+const resetButton = 'btn btn-link btn-sm gap-1';
 
 const SAMPLE_P1: Alert = {
   id: 'alarm-test',
@@ -178,7 +175,7 @@ function P1AlarmCard({ sound, desktop }: Readonly<{ sound: boolean; desktop: boo
         />
       </Row>
       <Row label="Test">
-        {tested && <span className="text-xs text-subtle">{tested}</span>}
+        {tested && <span className="text-caption text-subtle">{tested}</span>}
         <button
           type="button"
           className={resetButton}
@@ -198,9 +195,9 @@ function P1AlarmCard({ sound, desktop }: Readonly<{ sound: boolean; desktop: boo
     </Card>
   );
 }
-const smallIcon = 'rounded p-1 text-muted hover:bg-hover hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent';
-const select = 'h-7 rounded-md border border-line-strong bg-panel px-1.5 text-xs text-fg';
-const th = 'px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted';
+const smallIcon = 'icon-btn icon-btn-sm disabled:hover:bg-transparent';
+const select = 'field';
+const th = 'px-2 py-1.5 text-left text-label font-semibold uppercase tracking-wide text-muted';
 
 function MoveButtons({ label, index, count, onMove }: Readonly<{ label: string; index: number; count: number; onMove: (delta: -1 | 1) => void }>) {
   return (
@@ -280,8 +277,8 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="sticky top-0 z-10 flex min-h-11 items-center justify-end gap-3 border-b border-line bg-panel px-4 py-1.5">
-        <output className={cn('text-xs', saveResult === 'failed' ? 'text-crit' : 'text-muted')}>
+      <div className="card sticky top-0 z-10 flex min-h-12 max-w-5xl items-center justify-end gap-3 px-2 py-1.5 pl-4">
+        <output className={cn('text-caption', saveResult === 'failed' ? 'text-crit' : 'text-muted')}>
           {saveMessage(saveResult, hasChanges)}
         </output>
         <button type="button" className={primaryButton} disabled={!hasChanges && saveResult !== 'failed'} onClick={saveSettings}>
@@ -289,7 +286,7 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
           Save settings
         </button>
       </div>
-      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-3 p-4 lg:grid-cols-2">
+      <div className="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-3 pb-4 pt-3 lg:grid-cols-2">
         <Card id="appearance" title="Appearance">
           <Row label="Theme">
             <Segmented<Theme>
@@ -362,7 +359,7 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
               onChange={(event) => patchPrefs({ profile: { ...prefs.profile, name: event.target.value || null } })}
               placeholder="Not set"
               aria-label="Your name"
-              className="h-7 w-48 rounded-md border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle"
+              className="field w-48"
             />
             <datalist id="settings-assignees">
               {assignees.map((name) => (
@@ -371,9 +368,9 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
             </datalist>
           </Row>
           <div className="pt-2">
-            <div className="font-medium">My customers</div>
+            <div className="font-semibold">My customers</div>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {customerOptions.length === 0 && <span className="text-xs text-subtle">No customers in the current data</span>}
+              {customerOptions.length === 0 && <span className="text-caption text-subtle">No customers in the current data</span>}
               {customerOptions.map((name) => {
                 const selected = prefs.profile.customers.includes(name);
                 return (
@@ -383,7 +380,7 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
                     role="checkbox"
                     aria-checked={selected}
                     onClick={() => toggleCustomer(name)}
-                    className={cn('rounded-md p-0.5', selected ? 'outline-2 outline-accent' : 'opacity-50 hover:opacity-100')}
+                    className={cn('rounded-ctl p-0.5', selected ? 'outline-2 outline-accent' : 'opacity-50 hover:opacity-100')}
                   >
                     <CustomerBadge name={name} />
                   </button>
@@ -432,10 +429,10 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') event.currentTarget.blur();
                     }}
-                    className="h-7 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1.5 font-medium hover:border-line-strong focus:border-line-strong focus:bg-bg"
+                    className="h-7 min-w-0 flex-1 rounded-ctl border border-transparent bg-transparent px-1.5 font-semibold hover:border-line-strong focus:border-line-strong focus:bg-bg"
                   />
-                  <span className="flex-none text-xs text-subtle max-sm:hidden">{SECTIONS[view.section].label.replace(' Alerts', '')}</span>
-                  <label className="flex flex-none cursor-pointer items-center gap-1 text-xs text-muted" data-tip="Applying this view also restores columns, dashboard and density" data-tip-always="">
+                  <span className="flex-none text-caption text-subtle max-sm:hidden">{SECTIONS[view.section].label.replace(' Alerts', '')}</span>
+                  <label className="flex flex-none cursor-pointer items-center gap-1 text-caption text-muted" data-tip="Applying this view also restores columns, dashboard and density" data-tip-always="">
                     <input type="checkbox" className="size-3.5 accent-(--accent)" checked={view.layout !== null} onChange={(event) => setViewLayout(view.id, event.target.checked)} />
                     {'Layout'}
                   </label>
@@ -535,7 +532,7 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
                             tableLayoutStore.set((layout) => ({ ...layout, columnSizing: { ...layout.columnSizing, [id]: next } }));
                           }
                         }}
-                        className="h-7 w-20 rounded-md border border-line-strong bg-bg px-1.5 text-xs tabular-nums"
+                        className="field w-20 tabular-nums"
                       />
                     </td>
                     <td className="px-2 py-0.5 text-right">
@@ -686,16 +683,16 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
                     globalThis.location.hash = '';
                     globalThis.location.reload();
                   }}
-                  className="h-7 rounded-md bg-crit px-2.5 text-xs font-semibold text-panel"
+                  className="btn btn-danger"
                 >
                   Reset everything
                 </button>
-                <button type="button" onClick={() => setConfirmReset(false)} className="h-7 rounded-md border border-line-strong px-2.5 text-xs font-medium">
+                <button type="button" onClick={() => setConfirmReset(false)} className="btn">
                   Cancel
                 </button>
               </>
             ) : (
-              <button type="button" onClick={() => setConfirmReset(true)} className="h-7 rounded-md border border-line-strong px-2.5 text-xs font-medium hover:bg-hover">
+              <button type="button" onClick={() => setConfirmReset(true)} className="btn">
                 Reset…
               </button>
             )}
@@ -724,7 +721,7 @@ function downloadJson(fileName: string, value: unknown): void {
 }
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
-const outlineButton = 'flex h-7 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-xs font-medium hover:bg-hover';
+const outlineButton = 'btn gap-1.5';
 
 interface PendingImport {
   fileName: string;
@@ -817,21 +814,21 @@ function BackupCard() {
           }}
         />
       </Row>
-      <p className="text-xs text-subtle">No credentials or alerts. Customer names and tags in views and profile are included.</p>
+      <p className="text-caption text-subtle">No credentials or alerts. Customer names and tags in views and profile are included.</p>
 
       {message?.tone === 'error' && (
-        <p role="alert" className="mt-2 text-xs text-crit">
+        <p role="alert" className="mt-2 text-caption text-crit">
           {message.text}
         </p>
       )}
-      {message?.tone === 'ok' && <output className="mt-2 block text-xs text-ok">{message.text}</output>}
+      {message?.tone === 'ok' && <output className="mt-2 block text-caption text-ok">{message.text}</output>}
 
       {pending && plan && (
-        <fieldset className="mt-3 min-w-0 rounded-md border border-line-strong p-3" aria-label="Import preview">
+        <fieldset className="mt-3 min-w-0 rounded-menu border border-line-strong p-3" aria-label="Import preview">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="min-w-0 truncate font-medium">{pending.fileName}</span>
+            <span className="min-w-0 truncate font-semibold">{pending.fileName}</span>
             {pending.payload.exportedAt && (
-              <span className="flex-none text-xs tabular-nums text-subtle">{formatAbsolute(Date.parse(pending.payload.exportedAt))}</span>
+              <span className="flex-none text-caption tabular-nums text-subtle">{formatAbsolute(Date.parse(pending.payload.exportedAt))}</span>
             )}
           </div>
           <ul className="mt-2 grid gap-1">
@@ -845,7 +842,7 @@ function BackupCard() {
                     onChange={(event) => togglePart(part.key, event.target.checked)}
                   />
                   {part.label}
-                  <span className="ml-auto text-xs text-warn">Replace</span>
+                  <span className="ml-auto text-caption text-warn">Replace</span>
                 </label>
               </li>
             ))}
@@ -859,7 +856,7 @@ function BackupCard() {
                     onChange={(event) => setPending((p) => (p ? { ...p, views: event.target.checked } : p))}
                   />
                   {'Saved views'}
-                  <span className="ml-auto text-xs tabular-nums text-muted">
+                  <span className="ml-auto text-caption tabular-nums text-muted">
                     {[
                       `${plan.added.length} new`,
                       plan.conflicts.length > 0 ? plural(plan.conflicts.length, 'conflict') : '',
@@ -875,10 +872,10 @@ function BackupCard() {
 
           {pending.views && plan.conflicts.length > 0 && (
             <div className="mt-2 border-t border-line pt-2">
-              <ul className="grid gap-0.5 text-xs" aria-label="Conflicting views">
+              <ul className="grid gap-0.5 text-caption" aria-label="Conflicting views">
                 {plan.conflicts.slice(0, 8).map((conflict) => (
                   <li key={conflict.imported.id} className="flex gap-2">
-                    <span className="min-w-0 truncate font-medium">{conflict.imported.name}</span>
+                    <span className="min-w-0 truncate font-semibold">{conflict.imported.name}</span>
                     <span className="ml-auto flex-none text-subtle">
                       {conflict.reason === 'id' ? `same id as “${conflict.existing.name}”` : 'same name'}
                     </span>
@@ -900,17 +897,17 @@ function BackupCard() {
             </div>
           )}
 
-          {pending.payload.ignored.length > 0 && <p className="mt-2 text-xs text-warn">Ignored: {pending.payload.ignored.join(', ')}</p>}
+          {pending.payload.ignored.length > 0 && <p className="mt-2 text-caption text-warn">Ignored: {pending.payload.ignored.join(', ')}</p>}
 
           <div className="mt-3 flex justify-end gap-1.5">
-            <button type="button" onClick={() => setPending(null)} className="h-7 rounded-md border border-line-strong px-2.5 text-xs font-medium hover:bg-hover">
+            <button type="button" onClick={() => setPending(null)} className="btn">
               Cancel
             </button>
             <button
               type="button"
               disabled={nothingSelected}
               onClick={confirm}
-              className="h-7 rounded-md bg-accent px-3 text-xs font-semibold text-on-accent disabled:opacity-40"
+              className="btn btn-primary"
             >
               Import
             </button>

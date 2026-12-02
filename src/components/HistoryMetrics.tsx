@@ -5,8 +5,8 @@ import type { AnalysisSettings } from '../lib/historyBreakdowns';
 import { formatUtcDay } from '../lib/historyAnalysis';
 import { dailyHistory, historySource, historyTags } from '../lib/historyMetrics';
 
-const select = 'max-w-48 rounded border border-line-strong bg-panel px-2 py-1 text-xs';
-const metric = 'rounded border border-line-strong px-2 py-1 text-xs hover:bg-hover aria-pressed:border-accent aria-pressed:bg-accent-soft';
+const select = 'field max-w-48';
+const metric = 'btn aria-pressed:border-accent aria-pressed:bg-accent-soft';
 export const statusTitle = { open: 'Open', acked: 'Acknowledged', snoozed: 'Snoozed', closed: 'Closed' } as const;
 const label = (value: string) => statusTitle[value as keyof typeof statusTitle] ?? value;
 
@@ -27,15 +27,15 @@ export function HistoryFilters({ alerts, settings, onChange }: Readonly<Controls
   const dropdown = (field: keyof AnalysisSettings, title: string, values: Iterable<string>) => {
     const current = String(settings[field] ?? '');
     const options = [...new Set([...values, ...(current ? [current] : [])])].sort((a, b) => a.localeCompare(b));
-    return <label key={field} className="grid gap-1 text-xs">{title}
+    return <label key={field} className="grid gap-1 text-caption">{title}
       <select className={select} value={current} onChange={e => onChange({ [field]: e.target.value || undefined })}>
         <option value="">Any</option>
         {options.map(v => <option key={v} value={v}>{field === 'status' ? label(v) : v}</option>)}
       </select>
     </label>;
   };
-  return <details className="rounded border border-line px-2 py-1.5">
-    <summary className="cursor-pointer text-xs font-medium">More filters</summary>
+  return <details className="rounded-menu border border-line px-2 py-1.5">
+    <summary className="cursor-pointer text-caption font-semibold">More filters</summary>
     <div className="mt-2 flex flex-wrap gap-2">
       {dropdown('excludeTag', 'Exclude tag', tags)}
       {dropdown('source', 'Source', sources)}
@@ -44,7 +44,7 @@ export function HistoryFilters({ alerts, settings, onChange }: Readonly<Controls
       {dropdown('status', 'Current status', STATUSES)}
       {dropdown('priority', 'Priority', PRIORITIES)}
       {([['message', 'Message includes'], ['excludeMessage', 'Message excludes'], ['propertyKey', 'Detail key'], ['propertyValue', 'Detail value includes']] as const)
-        .map(([field, title]) => <label key={field} className="grid gap-1 text-xs">{title}
+        .map(([field, title]) => <label key={field} className="grid gap-1 text-caption">{title}
           <input className={select} maxLength={200} value={settings[field] ?? ''} onChange={e => onChange({ [field]: e.target.value })} />
         </label>)}
     </div>
@@ -62,7 +62,7 @@ export function overviewBuckets(alerts: Alert[]): Array<{ title: string; buckets
 export function HistoryOverview({ alerts, picked, choose }: Readonly<MetricProps>) {
   return <div className="grid gap-2">
     {overviewBuckets(alerts).map(group => <div key={group.title} className="flex flex-wrap items-center gap-1.5">
-      <span className="w-28 text-xs text-muted">{group.title}</span>
+      <span className="w-28 text-caption text-muted">{group.title}</span>
       {group.buckets.map(b => <button type="button" key={b.key} className={metric} aria-pressed={picked === b.key} onClick={() => choose(b.key)}>
         {b.title}: {b.alerts.length.toLocaleString()}
       </button>)}
@@ -74,7 +74,7 @@ export function HistoryDaily({ alerts, from, to, by, picked, choose }: Readonly<
   const { days, missing } = dailyHistory(alerts, from, to);
   const groups = by === 'status' ? STATUSES : PRIORITIES;
   const max = Math.max(1, ...days.map(day => Math.max(day.created.length, day.closed.length)));
-  return <div className="space-y-2 text-xs">
+  return <div className="space-y-2 text-caption">
     <p className="text-muted">{(alerts.length / Math.max(1, days.length)).toFixed(1)} created per UTC day on average. Closed counts only include the selected creation cohort with a usable close time{missing > 0 ? ` (${missing} closed alerts missing a usable time)` : ''}.</p>
     <div className="max-h-56 overflow-auto">
       <table className="w-full text-left tabular-nums">
@@ -82,8 +82,8 @@ export function HistoryDaily({ alerts, from, to, by, picked, choose }: Readonly<
         <tbody>{days.map(({ day, created, closed }) => {
           const cell = (key: string, values: Alert[], bar = false) => <td key={key} className="border-t border-line p-0.5">
             <button type="button" className={`${metric} flex items-center gap-1.5 disabled:opacity-60`} aria-pressed={picked === key} disabled={!values.length} onClick={() => choose(key)}>
-              {bar && <span aria-hidden className="hidden h-1.5 w-20 rounded bg-line sm:block">
-                <span className="block h-full rounded bg-accent" style={{ width: `${100 * values.length / max}%` }} />
+              {bar && <span aria-hidden className="hidden h-1.5 w-20 rounded-full bg-line sm:block">
+                <span className="block h-full rounded-full bg-accent" style={{ width: `${100 * values.length / max}%` }} />
               </span>}
               <span>{values.length}</span>
             </button>

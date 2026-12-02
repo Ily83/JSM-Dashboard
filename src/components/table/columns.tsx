@@ -111,7 +111,7 @@ const CustomersCell = memo(function CustomersCell({ customers, tags, width }: { 
         <TagChip key={tag} tag={tag} />
       ))}
       {hidden > 0 && (
-        <span className="flex-none rounded bg-hover px-1 text-[11px] font-semibold leading-[18px] text-muted">+{hidden}</span>
+        <span className="flex-none rounded-full bg-hover px-1 text-label font-semibold leading-[18px] text-muted">+{hidden}</span>
       )}
     </div>
   );
@@ -132,7 +132,7 @@ function AssigneeCell({ alert }: Readonly<{ alert: Alert }>) {
   const closed = alert.status === 'closed';
   return (
     <span className="truncate" data-tip={teams ? `Unassigned\nResponders: ${teams}` : 'Unassigned'}>
-      <span className={closed ? 'text-subtle' : 'font-medium text-warn'}>Unassigned</span>
+      <span className={closed ? 'text-subtle' : 'text-warn'}>Unassigned</span>
       {teams && <span className="text-subtle"> · {teams}</span>}
     </span>
   );
@@ -146,12 +146,12 @@ export function renderCell(id: ColumnId, alert: Alert, width: number, options: C
       return (
         <>
           {options.watched?.has(alert.id) && <Star size={12} aria-label="Watching" fill="currentColor" className="flex-none text-warn" />}
-          <span className="truncate font-medium" data-tip={alert.summary}>
+          <span className="truncate" data-tip={alert.summary}>
             {alert.summary}
           </span>
           {options.showOccurrences && alert.count > 1 && (
             <span
-              className="flex-none rounded-full border border-line-strong px-1.5 text-[11px] leading-4 tabular-nums text-muted"
+              className="flex-none rounded-full border border-line-strong px-1.5 text-label leading-4 tabular-nums text-muted"
               data-tip={`${alert.count} occurrences (de-duplicated)`}
               data-tip-always=""
             >
@@ -185,7 +185,7 @@ export function renderCell(id: ColumnId, alert: Alert, width: number, options: C
         </span>
       );
     case 'tinyId':
-      return alert.tinyId ? <span className="truncate font-mono text-xs text-muted">#{alert.tinyId}</span> : <Dash />;
+      return alert.tinyId ? <span className="truncate font-mono text-caption text-muted">#{alert.tinyId}</span> : <Dash />;
     case 'count':
       return <span className="tabular-nums">{alert.count}</span>;
   }

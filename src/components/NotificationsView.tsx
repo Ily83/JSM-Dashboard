@@ -13,7 +13,7 @@ import { initialRuleForm, ruleChange, scheduleEdge, type RuleForm } from '../lib
 import { button, iconButton, primaryButton, quietButton } from './ui/buttons';
 
 const QUERY_KEY = ['notifications'];
-const field = 'h-7 min-w-0 rounded-md border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle disabled:opacity-60';
+const field = 'field min-w-0';
 const METHOD_ICON: Record<ContactMethod, LucideIcon> = { email: Mail, sms: MessageSquare, voice: Phone, mobile: Smartphone };
 /** Events about an alert, which a rule can narrow down to some alerts. */
 const ALERT_EVENTS: ReadonlySet<NotificationEvent> = new Set(['create-alert', 'acknowledged-alert', 'closed-alert', 'assigned-alert', 'add-note']);
@@ -38,9 +38,9 @@ function Switch({ checked, label, disabled, onChange }: Readonly<{ checked: bool
 
 function Card({ id, title, children }: Readonly<{ id: string; title: string; children: ReactNode }>) {
   return (
-    <section aria-labelledby={`notifications-${id}`} className="rounded-lg border border-line bg-panel">
-      <h2 id={`notifications-${id}`} className="flex h-10 items-center border-b border-line px-4 text-[13px] font-semibold">{title}</h2>
-      <div className="grid gap-4 p-4">{children}</div>
+    <section aria-labelledby={`notifications-${id}`} className="card">
+      <h2 id={`notifications-${id}`} className="px-4 pt-3.5 text-section font-semibold">{title}</h2>
+      <div className="grid gap-4 p-4 pt-3">{children}</div>
     </section>
   );
 }
@@ -136,7 +136,7 @@ function ContactMethods({ data, apply }: Readonly<{ data: NotificationsResponse;
     <Card id="contacts" title="Contact methods">
       {NEW_CONTACT_METHODS.map((method) => (
         <div key={method} className="grid gap-1">
-          <h3 className="text-xs font-semibold text-muted">{CONTACT_METHOD_LABEL[method]}</h3>
+          <h3 className="text-caption font-semibold text-muted">{CONTACT_METHOD_LABEL[method]}</h3>
           <ul className="grid gap-1" aria-label={`${CONTACT_METHOD_LABEL[method]} contacts`}>
             {data.contacts.filter((c) => c.method === method).map((contact) => (
               <ContactRow key={contact.id} contact={contact} writable={data.writable} apply={apply} />
@@ -146,13 +146,13 @@ function ContactMethods({ data, apply }: Readonly<{ data: NotificationsResponse;
         </div>
       ))}
       <div className="grid gap-1">
-        <h3 className="text-xs font-semibold text-muted">{CONTACT_METHOD_LABEL.mobile}</h3>
+        <h3 className="text-caption font-semibold text-muted">{CONTACT_METHOD_LABEL.mobile}</h3>
         {mobile.length > 0 ? (
           <ul className="grid gap-1" aria-label="Mobile push contacts">
             {mobile.map((contact) => <ContactRow key={contact.id} contact={contact} writable={data.writable} apply={apply} />)}
           </ul>
         ) : (
-          <p className="text-xs text-subtle">Sign in to the Jira mobile app on your phone. It then appears here and can be added to rules.</p>
+          <p className="text-caption text-subtle">Sign in to the Jira mobile app on your phone. It then appears here and can be added to rules.</p>
         )}
       </div>
     </Card>
@@ -166,8 +166,8 @@ function StepRow({ rule, step, writable, apply }: Readonly<{ rule: NotificationR
   const label = `${CONTACT_METHOD_LABEL[step.method]} ${step.to}`;
   const delays = STEP_DELAYS.includes(step.sendAfter as (typeof STEP_DELAYS)[number]) ? STEP_DELAYS : [...STEP_DELAYS, step.sendAfter].sort((a, b) => a - b);
   return (
-    <li className="flex min-h-8 flex-wrap items-center gap-2 rounded-md bg-bg px-2 py-1">
-      <span className="hidden text-xs text-subtle sm:inline">Notify me via</span>
+    <li className="flex min-h-8 flex-wrap items-center gap-2 rounded-ctl bg-tile px-2 py-1">
+      <span className="hidden text-caption text-subtle sm:inline">Notify me via</span>
       <Icon size={14} aria-hidden className="flex-none text-muted" />
       <span title={step.to} className={cn('min-w-[8rem] flex-1 truncate', !step.enabled && 'text-subtle line-through')}>{step.to}</span>
       {DELAYED_EVENTS.includes(rule.event) && (
@@ -240,14 +240,14 @@ function RuleEditor({ rule, apply, onDone }: Readonly<{ rule: NotificationRule; 
   );
 
   return (
-    <form onSubmit={submit} aria-label={`Edit ${rule.name}`} className="grid gap-3 rounded-md border border-line p-3">
+    <form onSubmit={submit} aria-label={`Edit ${rule.name}`} className="grid gap-3 rounded-menu border border-line p-3">
       <label className="grid gap-1">
-        <span className="text-xs font-semibold text-muted">Name</span>
+        <span className="text-caption font-semibold text-muted">Name</span>
         <input value={form.name} onChange={(e) => set('name', e.target.value)} maxLength={100} className={cn(field, 'w-full max-w-sm')} />
       </label>
       {ALERT_EVENTS.has(rule.event) && (
         <fieldset className="grid gap-0.5">
-          <legend className="mb-1 text-xs font-semibold text-muted">Alerts</legend>
+          <legend className="mb-1 text-caption font-semibold text-muted">Alerts</legend>
           {radio('filter', 'all', filter === 'all', () => set('filter', 'all'), 'All alerts')}
           {simpleConditions && radio('filter', 'keep', filter === 'keep', () => set('filter', 'keep'), <span className="break-words">Keep: {describeCriteria(rule.criteria)}</span>)}
           {radio('filter', 'query', filter === 'query', () => set('filter', 'query'), 'Alerts matching a query')}
@@ -258,7 +258,7 @@ function RuleEditor({ rule, apply, onDone }: Readonly<{ rule: NotificationRule; 
         </fieldset>
       )}
       <fieldset className="grid gap-0.5">
-        <legend className="mb-1 text-xs font-semibold text-muted">When</legend>
+        <legend className="mb-1 text-caption font-semibold text-muted">When</legend>
         {radio('window', 'any', window === 'any', () => set('window', 'any'), 'Any time')}
         {rule.timeRestriction?.type === 'weekday-and-time-of-day' &&
           radio('window', 'keep', window === 'keep', () => set('window', 'keep'), <span>Keep: {describeTimeRestriction(rule.timeRestriction)}</span>)}
@@ -266,15 +266,15 @@ function RuleEditor({ rule, apply, onDone }: Readonly<{ rule: NotificationRule; 
         {window === 'daily' && (
           <span className="ml-6 flex items-center gap-1">
             <input type="time" aria-label="From" value={form.from} onChange={(e) => set('from', e.target.value)} required className={field} />
-            <span className="text-xs text-muted">and</span>
+            <span className="text-caption text-muted">and</span>
             <input type="time" aria-label="To" value={form.to} onChange={(e) => set('to', e.target.value)} required className={field} />
           </span>
         )}
-        {removesWindow && <p className="ml-6 text-xs text-muted">Jira replaces the rule with a copy at the end of the list to remove the time limit.</p>}
+        {removesWindow && <p className="ml-6 text-caption text-muted">Jira replaces the rule with a copy at the end of the list to remove the time limit.</p>}
       </fieldset>
       {schedule && (
         <fieldset className="grid gap-0.5">
-          <legend className="mb-1 text-xs font-semibold text-muted">Notify</legend>
+          <legend className="mb-1 text-caption font-semibold text-muted">Notify</legend>
           {SCHEDULE_TIMES.map((time) => (
             <label key={time} className="flex min-h-7 items-center gap-2">
               <input type="checkbox" checked={times.includes(time)} className="accent-accent" onChange={(e) => toggleTime(time, e.target.checked)} />
@@ -309,7 +309,7 @@ function RuleItem({ rule, data, apply }: Readonly<{ rule: NotificationRule; data
     rule.repeat?.enabled ? `Repeats every ${rule.repeat.loopAfter} min until seen` : null,
   ].filter((d): d is string => d !== null);
   return (
-    <li className="grid gap-1.5 rounded-md border border-line p-2.5">
+    <li className="grid gap-1.5 rounded-menu border border-line p-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <Switch checked={rule.enabled} label={`Rule ${rule.name}`} disabled={!data.writable}
           onChange={(enabled) => void apply({ op: 'updateRule', id: rule.id, enabled }).catch(() => undefined)} />
@@ -321,12 +321,12 @@ function RuleItem({ rule, data, apply }: Readonly<{ rule: NotificationRule; data
         )}
         <DeleteButton label={`rule ${rule.name}`} disabled={!data.writable} onDelete={() => void apply({ op: 'deleteRule', id: rule.id }).catch(() => undefined)} />
       </div>
-      {details.length > 0 && <p className="break-words text-xs text-muted">{details.join(' · ')}</p>}
+      {details.length > 0 && <p className="break-words text-caption text-muted">{details.join(' · ')}</p>}
       {editing && <RuleEditor rule={rule} apply={apply} onDone={() => setEditing(false)} />}
       <ul className="grid gap-1" aria-label={`Notification methods of ${rule.name}`}>
         {rule.steps.map((step) => <StepRow key={step.id} rule={rule} step={step} writable={data.writable} apply={apply} />)}
       </ul>
-      {rule.steps.length === 0 && <p className="text-xs text-subtle">No notification method: this rule notifies nobody.</p>}
+      {rule.steps.length === 0 && <p className="text-caption text-subtle">No notification method: this rule notifies nobody.</p>}
       {data.writable && <AddStep rule={rule} contacts={data.contacts} apply={apply} />}
     </li>
   );
@@ -364,7 +364,7 @@ function NotificationRules({ data, apply }: Readonly<{ data: NotificationsRespon
         return (
           <div key={event} className="grid gap-2">
             <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold text-muted">
+              <h3 className="text-caption font-semibold text-muted">
                 {NOTIFICATION_EVENT_LABEL[event]} <span className="tabular-nums text-subtle">{rules.length}</span>
               </h3>
               {data.writable && <AddRule event={event} apply={apply} />}
@@ -377,7 +377,7 @@ function NotificationRules({ data, apply }: Readonly<{ data: NotificationsRespon
           </div>
         );
       })}
-      {data.otherRules > 0 && <p className="text-xs text-subtle">{data.otherRules} more rules of other kinds are only shown in Jira.</p>}
+      {data.otherRules > 0 && <p className="text-caption text-subtle">{data.otherRules} more rules of other kinds are only shown in Jira.</p>}
     </Card>
   );
 }
@@ -400,13 +400,13 @@ export function NotificationsView() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto grid max-w-3xl gap-3 p-4" aria-busy={mutation.isPending}>
+      <div className="grid max-w-3xl gap-3 pb-4" aria-busy={mutation.isPending}>
         {query.data && !query.data.writable && (
-          <p className="text-xs text-muted">Read-only. Add <code>notifications</code> to JIRA_WRITE_ACTIONS to change these settings.</p>
+          <p className="text-caption text-muted">Read-only. Add <code>notifications</code> to JIRA_WRITE_ACTIONS to change these settings.</p>
         )}
-        {mutation.error && <p role="alert" className="rounded-md border border-crit/40 bg-crit-soft px-3 py-2 text-xs">{mutation.error.message}</p>}
+        {mutation.error && <p role="alert" className="banner banner-crit">{mutation.error.message}</p>}
         {query.isPending && <div className="grid gap-2" aria-busy="true"><div className="skeleton h-5 w-1/3" /><div className="skeleton h-5 w-2/3" /></div>}
-        {query.error && <p role="alert" className="text-xs text-crit">{query.error.message}</p>}
+        {query.error && <p role="alert" className="text-caption text-crit">{query.error.message}</p>}
         {query.data && (
           <>
             <ContactMethods data={query.data} apply={apply} />

@@ -88,7 +88,7 @@ export function TooltipLayer() {
   return (
     <div
       role="tooltip"
-      className="pointer-events-none fixed z-50 max-w-[372px] whitespace-pre-line break-words rounded-md border border-line-strong bg-raised px-2.5 py-1.5 text-xs leading-snug text-fg shadow-pop"
+      className="pointer-events-none fixed z-50 max-w-[372px] whitespace-pre-line break-words rounded-ctl border border-line-strong bg-raised px-2.5 py-1.5 text-caption leading-snug text-fg shadow-pop"
       style={{ left: tip.x, top: tip.y, transform: tip.above ? 'translateY(-100%)' : undefined }}
     >
       {tip.text}

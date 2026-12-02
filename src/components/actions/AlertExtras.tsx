@@ -15,7 +15,7 @@ import { Linkify } from '../ui/Linkify';
  * Jira requests down), and tag editing.
  */
 
-const heading = 'text-[11px] font-semibold uppercase tracking-wide text-muted';
+const heading = 'text-label font-semibold uppercase tracking-wide text-muted';
 
 function When({ ms }: Readonly<{ ms: number | null }>) {
   const now = useNow();
@@ -52,28 +52,28 @@ function Collapsible({ title, children }: Readonly<{ title: string; children: (o
 
 /** The notes under the add field: loading, error, nothing yet, or the list. */
 type NoteControls = { canEdit: boolean; canDelete: boolean; busy: boolean; run: (action: AlertAction) => Promise<boolean> };
-const smallButton = 'rounded border border-line-strong px-2 py-0.5 text-xs hover:bg-hover disabled:opacity-50';
+const smallButton = 'btn btn-sm';
 
 function NoteRow({ note, busy, canEdit, canDelete, run }: Readonly<NoteControls & { note: AlertNote }>) {
   const [mode, setMode] = useState<'edit' | 'delete' | null>(null);
   const [draft, setDraft] = useState('');
   const submit = (action: AlertAction) => void run(action).then(ok => { if (ok) setMode(null); });
-  return <li className="rounded-md bg-raised px-2.5 py-1.5">
-    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-      <span className="truncate font-medium text-muted">{note.owner ?? 'Unknown'}</span>
+  return <li className="rounded-ctl bg-raised px-2.5 py-1.5">
+    <div className="flex flex-wrap items-center gap-1.5 text-label">
+      <span className="truncate font-semibold text-muted">{note.owner ?? 'Unknown'}</span>
       <span className="ml-auto flex-none"><When ms={note.createdAt} /></span>
       {canEdit && !mode && <button type="button" className={smallButton} disabled={busy} onClick={() => { setDraft(note.note); setMode('edit'); }}>Edit note</button>}
       {canDelete && !mode && <button type="button" className={smallButton} disabled={busy} onClick={() => setMode('delete')}>Delete note</button>}
     </div>
-    {mode !== 'edit' && <p className="mt-0.5 whitespace-pre-wrap break-words text-xs leading-relaxed"><Linkify text={note.note} /></p>}
+    {mode !== 'edit' && <p className="mt-0.5 whitespace-pre-wrap break-words text-caption leading-relaxed"><Linkify text={note.note} /></p>}
     {mode === 'edit' && <form className="mt-1 grid gap-1" onSubmit={e => { e.preventDefault(); submit({ action: 'editNote', noteId: note.id, note: draft.trim() }); }}>
-      <textarea className="rounded border border-line-strong bg-panel px-2 py-1 text-xs" aria-label="Edit note text" value={draft} maxLength={NOTE_MAX_LENGTH} onChange={e => setDraft(e.target.value)} />
+      <textarea className="field" aria-label="Edit note text" value={draft} maxLength={NOTE_MAX_LENGTH} onChange={e => setDraft(e.target.value)} />
       <div className="flex gap-1">
         <button className={smallButton} type="submit" disabled={busy || !draft.trim()}>Save note</button>
         <button className={smallButton} type="button" disabled={busy} onClick={() => setMode(null)}>Cancel</button>
       </div>
     </form>}
-    {mode === 'delete' && <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+    {mode === 'delete' && <div className="mt-1 flex flex-wrap items-center gap-1 text-caption">
       {'Delete this note permanently?'}
       <button className={`${smallButton} text-crit`} type="button" disabled={busy} onClick={() => submit({ action: 'deleteNote', noteId: note.id })}>Confirm delete note</button>
       <button className={smallButton} type="button" disabled={busy} onClick={() => setMode(null)}>Cancel</button>
@@ -83,7 +83,7 @@ function NoteRow({ note, busy, canEdit, canDelete, run }: Readonly<NoteControls 
 
 function NoteList({ pending, error, values, canAdd, ...controls }: Readonly<NoteControls & { pending: boolean; error: Error | null; values: AlertNote[]; canAdd: boolean }>) {
   if (pending) return <Loading />;
-  if (error) return <p className="text-xs text-warn">{error.message}</p>;
+  if (error) return <p className="text-caption text-warn">{error.message}</p>;
   if (values.length === 0) return canAdd ? null : <span className="text-subtle">–</span>;
   return (
     <ul className="grid gap-2">
@@ -124,10 +124,10 @@ export function NotesSection({ alertId, canAdd, run, busy, canEdit, canDelete }:
             rows={2}
             placeholder="Add a note"
             aria-label="New note"
-            className="w-full resize-y rounded-md border border-line-strong bg-panel px-2 py-1.5 text-xs text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
+            className="field w-full resize-y py-1.5"
           />
           {draft.trim() && (
-            <button type="submit" disabled={busy} className="h-7 justify-self-end rounded-md bg-accent px-3 text-xs font-semibold text-on-accent disabled:opacity-50" data-tip="Ctrl+Enter" data-tip-always="">
+            <button type="submit" disabled={busy} className="btn btn-primary justify-self-end" data-tip="Ctrl+Enter" data-tip-always="">
               Add note
             </button>
           )}
@@ -141,19 +141,19 @@ export function NotesSection({ alertId, canAdd, run, busy, canEdit, canDelete }:
 function ActivityList({ alertId }: Readonly<{ alertId: string }>) {
   const logs = useLogs(alertId, true);
   if (logs.isPending) return <Loading />;
-  if (logs.error) return <p className="text-xs text-warn">{logs.error.message}</p>;
+  if (logs.error) return <p className="text-caption text-warn">{logs.error.message}</p>;
   const values = logs.data.values;
   if (values.length === 0) return <span className="text-subtle">–</span>;
   return (
     <ol className="grid gap-1.5">
       {values.map((entry, i) => (
-        <li key={`${entry.time ?? 0}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 text-xs">
+        <li key={`${entry.time ?? 0}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 text-caption">
           <span className="break-words">{entry.text}</span>
           <When ms={entry.time} />
-          {entry.owner && <span className="col-span-2 text-[11px] text-subtle">{entry.owner}</span>}
+          {entry.owner && <span className="col-span-2 text-label text-subtle">{entry.owner}</span>}
         </li>
       ))}
-      {logs.data.hasMore && <li className="text-[11px] text-subtle">Older entries in Jira</li>}
+      {logs.data.hasMore && <li className="text-label text-subtle">Older entries in Jira</li>}
     </ol>
   );
 }
@@ -167,7 +167,7 @@ function AttachmentList({ alertId }: Readonly<{ alertId: string }>) {
   const [error, setError] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   if (attachments.isPending) return <Loading />;
-  if (attachments.error) return <p className="text-xs text-warn">{attachments.error.message}</p>;
+  if (attachments.error) return <p className="text-caption text-warn">{attachments.error.message}</p>;
   const values = attachments.data.values;
   if (values.length === 0) return <span className="text-subtle">–</span>;
 
@@ -196,7 +196,7 @@ function AttachmentList({ alertId }: Readonly<{ alertId: string }>) {
     <>
       <ul className="grid gap-1">
         {values.map((a) => (
-          <li key={a.id} className="flex items-center gap-2 text-xs">
+          <li key={a.id} className="flex items-center gap-2 text-caption">
             <button type="button" onClick={() => void open(a.id)} className="flex min-w-0 items-center gap-1.5 text-accent hover:underline" data-tip="Download" data-tip-always="">
               {opening === a.id ? <Loader2 size={12} aria-hidden className="spin flex-none" /> : <Download size={12} aria-hidden className="flex-none" />}
               <span className="truncate">{a.name}</span>
@@ -207,7 +207,7 @@ function AttachmentList({ alertId }: Readonly<{ alertId: string }>) {
           </li>
         ))}
       </ul>
-      {error && <p className="mt-1 text-xs text-crit">{error}</p>}
+      {error && <p className="mt-1 text-caption text-crit">{error}</p>}
     </>
   );
 }
@@ -225,7 +225,7 @@ function AttachmentUpload({ alertId }: Readonly<{ alertId: string }>) {
       void queryClient.invalidateQueries({ queryKey: ['alert-attachments', alertId] });
     },
   });
-  return <form className="mb-2 grid gap-1 text-xs" onSubmit={e => {
+  return <form className="mb-2 grid gap-1 text-caption" onSubmit={e => {
     e.preventDefault();
     if (file && !invalid && !upload.isPending) upload.mutate(file);
   }}>
@@ -290,7 +290,7 @@ export function TagEditor({
               disabled={busy}
               onClick={() => void run({ action: 'removeTags', tags: [tag] })}
               aria-label={`Remove tag ${tag}`}
-              className="-ml-0.5 rounded p-0.5 text-subtle hover:bg-hover hover:text-crit disabled:opacity-50"
+              className="icon-btn icon-btn-sm -ml-0.5 hover:text-crit disabled:opacity-50"
             >
               <X size={11} aria-hidden />
             </button>
@@ -324,7 +324,7 @@ export function TagEditor({
               onBlur={() => !draft.trim() && setAdding(false)}
               placeholder="tag, customer:Name"
               aria-label="New tags, separated by commas"
-              className="h-6 w-44 rounded border border-line-strong bg-panel px-1.5 text-xs text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
+              className="field h-6 w-44"
             />
           </form>
         ) : (
@@ -335,7 +335,7 @@ export function TagEditor({
             aria-label="Add tags"
             data-tip="Add tags"
             data-tip-always=""
-            className="inline-flex h-5 items-center rounded border border-dashed border-line-strong px-1 text-subtle hover:border-accent hover:text-accent disabled:opacity-50"
+            className="inline-flex h-5 items-center rounded-full border border-dashed border-line-strong px-1.5 text-subtle hover:border-accent hover:text-accent disabled:opacity-50"
           >
             <Plus size={12} aria-hidden />
           </button>

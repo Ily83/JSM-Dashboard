@@ -44,11 +44,8 @@ interface FilterBarProps {
   children?: ReactNode;
 }
 
-const segment = (active: boolean) =>
-  cn(
-    'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-xs font-medium',
-    active ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg',
-  );
+/** One choice of the quick filters; the chosen one is lit by its aria-checked. */
+const segment = 'seg-item';
 
 type TriggerRender = ComponentProps<typeof Popover>['trigger'];
 
@@ -68,13 +65,13 @@ function hasContent(id: QuickFilterId, profile: Profile, quickCounts: Record<Qui
 
 function searchBorder(queryCheck: ReturnType<typeof checkQuery>): string {
   if (!queryCheck.ok) return 'border-crit';
-  return queryCheck.structured ? 'border-accent font-mono' : 'border-line-strong';
+  return queryCheck.structured ? 'border-accent font-mono' : '';
 }
 
 /** "Assigned to Me" before the user's name is known: the radio opens a name picker. */
 function chooseNameTrigger(label: string): TriggerRender {
   return (props) => (
-    <button type="button" role="radio" aria-checked={false} {...props} className={segment(false)}>
+    <button type="button" role="radio" aria-checked={false} {...props} className={segment}>
       {label}
     </button>
   );
@@ -86,7 +83,7 @@ function ChooseName({ label, assignees, onPick }: Readonly<{ label: string; assi
     <Popover label="Choose your name" className="w-56" trigger={chooseNameTrigger(label)}>
       {(close) => (
         <div className="p-1">
-          <p className="px-2 py-1 text-[11px] font-medium text-muted">Who are you?</p>
+          <p className="px-2 py-1 text-label font-semibold text-muted">Who are you?</p>
           <ul className="max-h-64 overflow-auto">
             {assignees
               .filter((o) => o.value !== '')
@@ -98,7 +95,7 @@ function ChooseName({ label, assignees, onPick }: Readonly<{ label: string; assi
                       onPick(o.value);
                       close();
                     }}
-                    className="w-full truncate rounded px-2 py-1 text-left hover:bg-hover"
+                    className="menu-item truncate"
                   >
                     {o.value}
                   </button>
@@ -108,7 +105,7 @@ function ChooseName({ label, assignees, onPick }: Readonly<{ label: string; assi
           <button
             type="button"
             onClick={() => navigate({ page: 'settings' })}
-            className="mt-1 w-full rounded border-t border-line px-2 py-1 text-left text-xs text-accent hover:bg-hover"
+            className="menu-item mt-1 text-accent"
           >
             Other name…
           </button>
@@ -122,10 +119,7 @@ const moreTrigger: TriggerRender = (props, open) => (
   <button
     type="button"
     {...props}
-    className={cn(
-      'flex h-7 items-center gap-1 rounded-md border border-dashed border-line-strong px-2 text-xs font-medium',
-      open ? 'bg-hover text-fg' : 'text-muted hover:bg-hover hover:text-fg',
-    )}
+    className={cn('pill border-dashed border-line-strong bg-transparent text-muted hover:text-fg', open && 'is-open text-fg')}
   >
     <Plus size={13} aria-hidden />
     More
@@ -194,10 +188,10 @@ export const FilterBar = memo(function FilterBar({
   };
 
   return (
-    <div className="border-y border-line bg-panel">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-1.5">
-        <div className="relative w-60 flex-none max-sm:w-full">
-          <Search size={14} aria-hidden className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-subtle" />
+    <div className="flex-none">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 pt-3">
+        <div className="relative w-64 flex-none max-sm:w-full">
+          <Search size={14} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle" />
           <input
             ref={searchRef}
             type="search"
@@ -215,10 +209,7 @@ export const FilterBar = memo(function FilterBar({
             aria-invalid={!queryCheck.ok || undefined}
             aria-describedby={queryCheck.ok ? undefined : 'search-error'}
             spellCheck={false}
-            className={cn(
-              'h-7 w-full rounded-md border bg-bg pl-7 pr-7 text-xs text-fg placeholder:text-subtle [&::-webkit-search-cancel-button]:hidden',
-              searchBorder(queryCheck),
-            )}
+            className={cn('field field-pill w-full pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden', searchBorder(queryCheck))}
           />
           {search ? (
             <button
@@ -228,12 +219,12 @@ export const FilterBar = memo(function FilterBar({
                 onChange({ search: '' });
                 searchRef.current?.focus();
               }}
-              className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-1 text-subtle hover:bg-hover hover:text-fg"
+              className="icon-btn icon-btn-sm absolute right-1 top-1/2 -translate-y-1/2"
             >
               <X size={13} aria-hidden />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-line-strong px-1 font-mono text-[10px] text-subtle">/</kbd>
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">/</kbd>
           )}
         </div>
         <span
@@ -246,15 +237,15 @@ export const FilterBar = memo(function FilterBar({
           <CircleHelp size={13} aria-hidden />
         </span>
         {!queryCheck.ok && (
-          <span id="search-error" role="alert" className="flex max-w-56 flex-none items-center gap-1 text-[11px] font-medium text-crit" data-tip={`${queryCheck.error}\nSearching the words instead.`} data-tip-always="">
+          <span id="search-error" role="alert" className="flex max-w-56 flex-none items-center gap-1 text-label font-semibold text-crit" data-tip={`${queryCheck.error}\nSearching the words instead.`} data-tip-always="">
             <TriangleAlert size={12} aria-hidden className="flex-none" />
             <span className="truncate">{queryCheck.error}</span>
           </span>
         )}
 
         {showQuickFilters && (
-          <div role="radiogroup" aria-label="Quick filters" className="flex min-w-0 flex-wrap items-center gap-1">
-            <button type="button" role="radio" aria-checked={quick === null} onClick={() => onChange({ quick: null })} className={segment(quick === null)}>
+          <div role="radiogroup" aria-label="Quick filters" className="seg min-w-0">
+            <button type="button" role="radio" aria-checked={quick === null} onClick={() => onChange({ quick: null })} className={segment}>
               All
             </button>
             {quickFilters.map((q) => {
@@ -262,7 +253,7 @@ export const FilterBar = memo(function FilterBar({
               const content = (
                 <>
                   {q.label}
-                  <span className={cn('tabular-nums', quick === q.id ? 'opacity-80' : 'text-subtle')}>{quickCounts[q.id]}</span>
+                  <span className={cn('tabular-nums', quick === q.id ? 'opacity-70' : 'text-subtle')}>{quickCounts[q.id]}</span>
                 </>
               );
               if (needsName) {
@@ -288,7 +279,7 @@ export const FilterBar = memo(function FilterBar({
                   data-tip={q.description}
                   data-tip-always=""
                   onClick={() => onChange({ quick: quick === q.id ? null : q.id })}
-                  className={segment(quick === q.id)}
+                  className={segment}
                 >
                   {content}
                 </button>
@@ -297,9 +288,13 @@ export const FilterBar = memo(function FilterBar({
           </div>
         )}
 
+        <span className="ml-auto whitespace-nowrap pr-1 text-caption tabular-nums text-muted" aria-live="polite">
+          <strong className="font-semibold text-fg">{shown.toLocaleString()}</strong>
+          {shown !== total && <> of {total.toLocaleString()}</>} alert{total === 1 ? '' : 's'}
+        </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-3 py-1.5" aria-label="Filters">
+      <div className="flex flex-wrap items-center gap-1.5 px-3 py-2.5" aria-label="Filters">
         {shownFields.map((field) => {
           const defaultOpen = justAdded === field.id;
           if (field.kind === 'set') {
@@ -355,7 +350,7 @@ export const FilterBar = memo(function FilterBar({
                         addField(field.id as FilterFieldId);
                         close();
                       }}
-                      className="w-full rounded px-2 py-1 text-left hover:bg-hover"
+                      className="menu-item"
                     >
                       {field.label}
                     </button>
@@ -374,19 +369,13 @@ export const FilterBar = memo(function FilterBar({
             setExtra([]);
             setJustAdded(null);
           }}
-          className="flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-accent hover:bg-hover disabled:text-subtle disabled:hover:bg-transparent"
+          className="btn btn-link gap-1"
         >
           <FilterX size={13} aria-hidden />
           Clear all
         </button>
 
-        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
-          <span className="mr-1 whitespace-nowrap text-xs tabular-nums text-muted" aria-live="polite">
-            <strong className="font-semibold text-fg">{shown.toLocaleString()}</strong>
-            {shown !== total && <> of {total.toLocaleString()}</>} alert{total === 1 ? '' : 's'}
-          </span>
-          {children}
-        </div>
+        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">{children}</div>
       </div>
     </div>
   );

@@ -14,10 +14,7 @@ function lanesTrigger(value: LaneBy): ComponentProps<typeof Popover>['trigger'] 
       aria-label={on ? `Lanes by ${LANE_LABEL[value].toLowerCase()}` : 'Lanes'}
       data-tip={on ? `Lanes: ${LANE_LABEL[value]}` : 'Lanes'}
       data-tip-always=""
-      className={cn(
-        'flex size-7 items-center justify-center rounded-md border hover:bg-hover hover:text-fg',
-        on ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong bg-panel text-muted',
-      )}
+      className={cn('icon-btn icon-btn-line', on && 'is-on')}
     >
       <SquareSplitVertical size={15} aria-hidden />
     </button>
@@ -45,7 +42,7 @@ export function LanesMenu({ value, onChange }: Readonly<{ value: LaneBy; onChang
                 onChange(id);
                 close();
               }}
-              className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-hover"
+              className="menu-item flex items-center gap-2"
             >
               <Check size={13} aria-hidden className={cn('flex-none', value === id ? 'text-accent' : 'invisible')} />
               {LANE_LABEL[id]}

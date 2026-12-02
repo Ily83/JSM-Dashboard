@@ -62,7 +62,7 @@ export function Popover({ trigger, children, align = 'start', label, className, 
           role="dialog"
           aria-label={label}
           className={cn(
-            'absolute top-full z-30 mt-1 rounded-md border border-line-strong bg-panel shadow-pop',
+            'menu absolute top-full z-30 mt-1.5',
             align === 'end' ? 'right-0' : 'left-0',
             className,
           )}

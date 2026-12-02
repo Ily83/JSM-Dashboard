@@ -8,7 +8,7 @@ import {
 import { fetchDesktopConfig, saveDesktopConfig } from '../api/client';
 import { primaryButton } from './ui/buttons';
 
-const input = 'h-7 w-full min-w-0 rounded-md border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle disabled:opacity-60';
+const input = 'field w-full min-w-0';
 const LOCKED = 'Set by the computer’s environment';
 
 /** Opens the app again after a save: the address changes with the sign-in method. */
@@ -89,7 +89,7 @@ function Editor({ config, standalone, onSaved }: Readonly<{ config: DesktopConfi
     <form aria-label="Configuration file" onSubmit={submit} className="grid gap-4">
       {CONFIG_GROUPS.map((group) => (
         <fieldset key={group.id} className="grid grid-cols-1 items-center gap-x-3 gap-y-1.5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
-          <legend className="mb-1.5 text-xs font-semibold text-muted">{group.title}</legend>
+          <legend className="mb-1.5 text-caption font-semibold text-muted">{group.title}</legend>
           {CONFIG_FIELDS.filter((field) => field.group === group.id && (!field.auth || field.auth === auth)).map((field) => (
             <FieldRow key={field.key} field={field} state={states.get(field.key)!} value={valueOf(field)}
               onChange={(value) => edit(field.key, value)} />
@@ -97,18 +97,18 @@ function Editor({ config, standalone, onSaved }: Readonly<{ config: DesktopConfi
           {group.id === 'connection' && auth === 'oauth' && (
             <>
               <span className="text-muted">Callback URL to register</span>
-              <code className="select-all break-all text-xs">{config.callbackUrl}</code>
+              <code className="select-all break-all text-caption">{config.callbackUrl}</code>
             </>
           )}
         </fieldset>
       ))}
-      {config.warnings.map((warning) => <p key={warning} className="text-xs text-warn">{warning}</p>)}
-      {save.error && <p role="alert" className="text-xs text-crit">{save.error.message}</p>}
+      {config.warnings.map((warning) => <p key={warning} className="text-caption text-warn">{warning}</p>)}
+      {save.error && <p role="alert" className="text-caption text-crit">{save.error.message}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="min-w-0 break-all text-xs text-subtle">{config.file}</span>
+        <span className="min-w-0 break-all text-caption text-subtle">{config.file}</span>
         <span className="flex items-center gap-3">
-          {config.oauth && changed && <span className="text-xs text-muted">Saving signs you out.</span>}
-          {standalone && <a href="/" className="text-xs font-medium text-accent hover:underline">Back</a>}
+          {config.oauth && changed && <span className="text-caption text-muted">Saving signs you out.</span>}
+          {standalone && <a href="/" className="text-caption font-semibold text-accent hover:underline">Back</a>}
           <button type="submit" className={primaryButton} disabled={!changed || save.isPending}>
             <Save size={14} aria-hidden />
             Save and reconnect
@@ -136,7 +136,7 @@ export function ConfigEditor({ standalone = false, onApplied = reopen }: Readonl
   const client = useQueryClient();
   const config = useQuery({ queryKey: ['desktop-config'], queryFn: ({ signal }) => fetchDesktopConfig(signal), retry: false, staleTime: Infinity, refetchOnWindowFocus: false });
   if (config.isPending) return <div className="skeleton h-5 w-1/2" aria-busy="true" />;
-  if (config.error) return <p role="alert" className="text-xs text-crit">{config.error.message}</p>;
+  if (config.error) return <p role="alert" className="text-caption text-crit">{config.error.message}</p>;
   return (
     <Editor
       // A saved configuration starts a fresh form.

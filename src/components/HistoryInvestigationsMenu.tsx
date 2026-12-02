@@ -23,7 +23,7 @@ interface Props {
   onActiveChange: (id: string | null) => void;
 }
 
-const iconButton = 'flex-none rounded p-1 text-subtle hover:bg-hover hover:text-fg';
+const iconButton = 'icon-btn icon-btn-sm';
 
 /** The menu button: the open investigation's name, and a dot once it was changed. */
 function renderInvestigationsButton(props: PopoverTriggerProps, open: boolean, active: HistoryInvestigation | null, modified: boolean) {
@@ -33,10 +33,7 @@ function renderInvestigationsButton(props: PopoverTriggerProps, open: boolean, a
       {...props}
       data-tip="Saved investigations"
       data-tip-always=""
-      className={cn(
-        'flex h-7 max-w-56 items-center gap-1.5 rounded-md border px-2 text-xs font-medium',
-        open ? 'border-accent bg-accent-soft text-fg' : 'border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg',
-      )}
+      className={cn('pill max-w-56', active && 'is-on', open && 'is-open')}
     >
       <FolderOpen size={14} aria-hidden className={cn('flex-none', active && 'text-accent')} />
       <span className="truncate">{active ? active.name : 'Investigations'}</span>
@@ -65,9 +62,9 @@ export function HistoryInvestigationsMenu({ current, activeId, onOpen, onActiveC
       {(close) => (
         <div className="flex max-h-[70vh] flex-col">
           <ul className="min-h-0 flex-1 overflow-auto p-1">
-            {saved.length === 0 && <li className="px-2 py-2 text-xs text-subtle">No saved investigations</li>}
+            {saved.length === 0 && <li className="px-2 py-2 text-caption text-subtle">No saved investigations</li>}
             {saved.map((item) => (
-              <li key={item.id} className="group flex items-center gap-0.5 rounded pr-1 hover:bg-hover">
+              <li key={item.id} className="menu-item group flex items-center gap-0.5 pr-1">
                 {renaming?.id === item.id ? (
                   <form
                     className="flex min-w-0 flex-1 items-center gap-1 py-1 pl-2"
@@ -83,7 +80,7 @@ export function HistoryInvestigationsMenu({ current, activeId, onOpen, onActiveC
                       maxLength={80}
                       aria-label={`New name for ${item.name}`}
                       onChange={(event) => setRenaming({ id: item.id, name: event.target.value })}
-                      className="h-6 min-w-0 flex-1 rounded border border-line-strong bg-bg px-1.5 text-xs"
+                      className="field h-6 min-w-0 flex-1"
                     />
                     <button type="submit" disabled={!renaming.name.trim()} aria-label="Save name" className={iconButton}>
                       <Check size={13} aria-hidden />
@@ -102,7 +99,7 @@ export function HistoryInvestigationsMenu({ current, activeId, onOpen, onActiveC
                       <Check size={13} aria-hidden className={cn('flex-none text-accent', item.id !== activeId && 'invisible')} />
                       <span className="grid min-w-0 flex-1">
                         <span className="truncate">{item.name}</span>
-                        <span className="truncate text-[11px] tabular-nums text-subtle">{formatUtcRange(item.from, item.to)}</span>
+                        <span className="truncate text-label tabular-nums text-subtle">{formatUtcRange(item.from, item.to)}</span>
                       </span>
                     </button>
                     <button
@@ -142,7 +139,7 @@ export function HistoryInvestigationsMenu({ current, activeId, onOpen, onActiveC
                   updateInvestigation(active.id, current);
                   close();
                 }}
-                className="flex items-center gap-1.5 rounded border border-line-strong px-2 py-1 text-left text-xs font-medium hover:bg-hover"
+                className="btn gap-1.5"
               >
                 <Save size={13} aria-hidden className="flex-none" />
                 <span className="truncate">Save changes to “{active.name}”</span>
@@ -168,12 +165,12 @@ export function HistoryInvestigationsMenu({ current, activeId, onOpen, onActiveC
                 placeholder={full ? `Limit of ${MAX_INVESTIGATIONS} reached` : 'Investigation name'}
                 aria-label="Investigation name"
                 disabled={full}
-                className="h-7 min-w-0 flex-1 rounded border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle"
+                className="field min-w-0 flex-1"
               />
               <button
                 type="submit"
                 disabled={!name.trim() || full}
-                className="h-7 flex-none rounded bg-accent px-2.5 text-xs font-semibold text-on-accent disabled:opacity-40"
+                className="btn btn-primary"
               >
                 Save
               </button>

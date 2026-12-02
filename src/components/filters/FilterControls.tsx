@@ -70,17 +70,12 @@ interface TriggerProps {
   buttonProps: Record<string, unknown>;
 }
 
-function triggerTone(active: boolean, open: boolean): string {
-  if (active) return 'border-accent bg-accent-soft text-fg';
-  return open ? 'border-line-strong bg-hover text-fg' : 'border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg';
-}
-
 /** Filter button. When active it shows its value and a clear button. */
 function Trigger({ label, summary, open, onClear, icon, buttonProps }: Readonly<TriggerProps>) {
   const active = summary !== null;
   return (
-    <span className={cn('flex h-7 items-stretch rounded-md border text-xs font-medium', triggerTone(active, open))}>
-      <button type="button" {...buttonProps} className="flex min-w-0 items-center gap-1 whitespace-nowrap pl-2 pr-1.5">
+    <span className={cn('pill items-stretch gap-0 p-0', active && 'is-on', open && 'is-open')}>
+      <button type="button" {...buttonProps} className={cn('flex min-w-0 items-center gap-1 whitespace-nowrap rounded-full pl-3', active ? 'pr-1' : 'pr-2.5')}>
         {icon}
         {label}
         {active && <span className="max-w-56 truncate font-semibold">: {summary}</span>}
@@ -91,7 +86,7 @@ function Trigger({ label, summary, open, onClear, icon, buttonProps }: Readonly<
           type="button"
           aria-label={`Clear ${label} filter`}
           onClick={onClear}
-          className="flex items-center rounded-r-md border-l border-accent/30 px-1 text-muted hover:bg-accent/15 hover:text-fg"
+          className="flex items-center rounded-full pl-1 pr-2.5 text-muted hover:text-fg"
         >
           <X size={12} aria-hidden />
         </button>
@@ -161,11 +156,11 @@ export function SetFilter({ field, options, condition = EMPTY_SET, onChange, def
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Find…"
                   aria-label={`Find ${field.label.toLowerCase()}`}
-                  className="h-7 min-w-0 flex-1 rounded border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle"
+                  className="field min-w-0 flex-1"
                 />
               )}
               {field.multi && (
-                <div role="radiogroup" aria-label="Match" className="ml-auto flex flex-none overflow-hidden rounded border border-line-strong text-[11px] font-medium">
+                <div role="radiogroup" aria-label="Match" className="seg ml-auto flex-none">
                   {(['any', 'all'] as const).map((mode) => (
                     <button
                       key={mode}
@@ -173,7 +168,7 @@ export function SetFilter({ field, options, condition = EMPTY_SET, onChange, def
                       role="radio"
                       aria-checked={condition.match === mode}
                       onClick={() => onChange({ ...condition, match: mode })}
-                      className={cn('px-2 py-1', condition.match === mode ? 'bg-accent text-on-accent' : 'text-muted hover:bg-hover')}
+                      className="seg-item h-6"
                     >
                       {mode === 'any' ? 'Any' : 'All'}
                     </button>
@@ -183,12 +178,12 @@ export function SetFilter({ field, options, condition = EMPTY_SET, onChange, def
             </div>
           )}
           <ul className="min-h-0 flex-1 overflow-auto p-1">
-            {visible.length === 0 && <li className="px-2 py-3 text-center text-xs text-subtle">No match</li>}
+            {visible.length === 0 && <li className="px-2 py-3 text-center text-caption text-subtle">No match</li>}
             {visible.map((option) => {
               const excluded = exclude.has(option.value);
               return (
-                <li key={option.value} className="group flex items-center rounded hover:bg-hover">
-                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1 pl-2">
+                <li key={option.value} className="menu-item group flex items-center py-0 pl-0 pr-1">
+                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pl-2.5">
                     <input
                       type="checkbox"
                       className="size-3.5 flex-none accent-(--accent)"
@@ -198,7 +193,7 @@ export function SetFilter({ field, options, condition = EMPTY_SET, onChange, def
                     <span className={cn('flex min-w-0 flex-1 items-center', excluded && 'line-through opacity-60')}>
                       {renderOption(field, option.value)}
                     </span>
-                    <span className="flex-none text-[11px] tabular-nums text-subtle">{option.count}</span>
+                    <span className="flex-none text-label tabular-nums text-subtle">{option.count}</span>
                   </label>
                   <button
                     type="button"
@@ -208,7 +203,7 @@ export function SetFilter({ field, options, condition = EMPTY_SET, onChange, def
                     data-tip-always=""
                     onClick={() => toggleExclude(option.value)}
                     className={cn(
-                      'mx-1 flex-none rounded p-1',
+                      'icon-btn icon-btn-sm',
                       excluded ? 'bg-crit-soft text-crit' : 'text-subtle opacity-0 hover:text-fg focus-visible:opacity-100 group-hover:opacity-100',
                     )}
                   >
@@ -248,7 +243,7 @@ export function DateFilter({ field, condition = EMPTY_DATE, onChange, defaultOpe
         <fieldset className="p-1">
           <legend className="sr-only">{field.label}</legend>
           {DATE_PRESETS.map((preset) => (
-            <label key={preset.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-hover">
+            <label key={preset.id} className="menu-item flex cursor-pointer items-center gap-2">
               <input
                 type="radio"
                 name={`date-${field.id}`}
@@ -262,7 +257,7 @@ export function DateFilter({ field, condition = EMPTY_DATE, onChange, defaultOpe
           {condition.preset === 'custom' && (
             <div className="mt-1 grid gap-1.5 border-t border-line px-2 pb-1.5 pt-2">
               {(['from', 'to'] as const).map((edge) => (
-                <label key={edge} className="grid gap-0.5 text-[11px] font-medium text-muted">
+                <label key={edge} className="grid gap-0.5 text-label font-semibold text-muted">
                   {edge === 'from' ? 'From' : 'To'}
                   <input
                     type="datetime-local"
@@ -270,7 +265,7 @@ export function DateFilter({ field, condition = EMPTY_DATE, onChange, defaultOpe
                     max={edge === 'from' ? condition.to || undefined : undefined}
                     min={edge === 'to' ? condition.from || undefined : undefined}
                     onChange={(event) => onChange({ ...condition, [edge]: event.target.value })}
-                    className="h-7 rounded border border-line-strong bg-bg px-1.5 text-xs text-fg"
+                    className="field"
                   />
                 </label>
               ))}
@@ -308,7 +303,7 @@ export function TextFilter({ field, value = '', onChange, defaultOpen }: Readonl
           }}
           placeholder={field.placeholder}
           aria-label={field.label}
-          className="h-7 w-full rounded border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle"
+          className="field w-full"
         />
       )}
     </Popover>

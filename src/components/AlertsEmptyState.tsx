@@ -27,21 +27,21 @@ function emptyTitle(needsCustomers: boolean, sectionTotal: number): string {
 function EmptyAction({ needsCustomers, sectionTotal, scoped }: Readonly<Pick<AlertsEmptyStateProps, 'needsCustomers' | 'sectionTotal' | 'scoped'>>) {
   if (needsCustomers) {
     return (
-      <a href="#/settings" className="mt-2 inline-block text-xs font-medium text-accent hover:underline">
+      <a href="#/settings" className="mt-2 inline-block text-caption font-semibold text-accent hover:underline">
         Choose your customers in Settings
       </a>
     );
   }
   if (sectionTotal > 0) {
     return (
-      <button type="button" onClick={clearAllFilters} className="mt-2 text-xs font-medium text-accent hover:underline">
+      <button type="button" onClick={clearAllFilters} className="mt-2 text-caption font-semibold text-accent hover:underline">
         Clear all filters
       </button>
     );
   }
   if (!scoped) return null;
   return (
-    <button type="button" onClick={() => patchPrefs({ customerScope: [] })} className="mt-2 text-xs font-medium text-accent hover:underline">
+    <button type="button" onClick={() => patchPrefs({ customerScope: [] })} className="mt-2 text-caption font-semibold text-accent hover:underline">
       Show all customers
     </button>
   );
@@ -64,7 +64,7 @@ export function AlertsEmptyState({ loading, hasAlerts, requestError, onRetry, ne
         <TriangleAlert size={28} aria-hidden className="mx-auto text-crit" />
         <p className="mt-2 font-semibold">Alerts could not be loaded</p>
         <p className="mt-1 text-muted">{requestError}</p>
-        <button type="button" onClick={onRetry} className="mt-3 h-7 rounded-md bg-accent px-3 text-xs font-semibold text-on-accent">
+        <button type="button" onClick={onRetry} className="btn btn-primary mt-3">
           Try again
         </button>
       </div>

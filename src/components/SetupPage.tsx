@@ -8,10 +8,10 @@ export function SetupPage() {
   return (
     <div className="h-dvh overflow-y-auto">
       <main className="mx-auto grid max-w-2xl gap-3 p-4">
-        <h1 className="text-[15px] font-semibold">Jira Operations – Alert Center</h1>
-        <section aria-labelledby="setup-title" className="rounded-lg border border-line bg-panel">
-          <h2 id="setup-title" className="flex h-10 items-center border-b border-line px-4 text-[13px] font-semibold">Configuration file</h2>
-          <div className="p-4">
+        <h1 className="px-1 pt-2 text-title font-semibold tracking-tight">Jira Operations – Alert Center</h1>
+        <section aria-labelledby="setup-title" className="card">
+          <h2 id="setup-title" className="px-4 pt-3.5 text-section font-semibold">Configuration file</h2>
+          <div className="p-4 pt-3">
             <ConfigEditor standalone />
           </div>
         </section>

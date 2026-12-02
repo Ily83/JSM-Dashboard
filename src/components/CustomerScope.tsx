@@ -32,11 +32,7 @@ function renderScopeButton(props: PopoverTriggerProps, open: boolean, scope: rea
       data-tip={tip}
       data-tip-always=""
       aria-label={`Customer scope: ${scoped ? scope.join(', ') : 'all customers'}`}
-      className={cn(
-        'flex h-7 max-w-56 items-center gap-1.5 border px-2 text-xs font-medium',
-        scoped ? 'rounded-l-md border-accent bg-accent-soft text-fg' : 'rounded-md',
-        !scoped && (open ? 'border-accent bg-accent-soft text-fg' : 'border-line-strong bg-panel text-muted hover:bg-hover hover:text-fg'),
-      )}
+      className={cn('pill h-10 max-w-56 bg-panel px-3.5 shadow-card max-md:px-3', scoped && 'is-on', open && 'is-open')}
     >
       <Building2 size={14} aria-hidden className={cn('flex-none', scoped && 'text-accent')} />
       <span className="truncate max-md:hidden">{scopeLabel(scope)}</span>
@@ -58,7 +54,7 @@ export function CustomerScope({ options, scope, myCustomers, onChange }: Readonl
     myCustomers.length > 0 && myCustomers.length === scope.length && myCustomers.every((name) => isInScope(name, scope));
 
   return (
-    <div className="flex flex-none items-center">
+    <div className="flex flex-none items-center gap-1">
       <Popover
         label="Customer scope"
         className="w-64"
@@ -77,18 +73,18 @@ export function CustomerScope({ options, scope, myCustomers, onChange }: Readonl
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Find customer"
                   aria-label="Find customer"
-                  className="h-7 w-full rounded-md border border-line-strong bg-bg px-2 text-xs placeholder:text-subtle"
+                  className="field w-full"
                 />
               </div>
             )}
             <ul className="min-h-0 flex-1 overflow-auto p-1" aria-label="Customers">
-              {shown.length === 0 && <li className="px-2 py-2 text-xs text-subtle">No customers</li>}
+              {shown.length === 0 && <li className="px-2 py-2 text-caption text-subtle">No customers</li>}
               {shown.map((option) => {
                 const checked = isInScope(option.name, scope);
                 const full = !checked && scope.length >= MAX_SCOPE_CUSTOMERS;
                 return (
                   <li key={option.name}>
-                    <label className={cn('flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-hover', full && 'cursor-not-allowed opacity-50')}>
+                    <label className={cn('menu-item flex cursor-pointer items-center gap-2', full && 'cursor-not-allowed opacity-50')}>
                       <input
                         type="checkbox"
                         className="size-3.5 flex-none accent-(--accent)"
@@ -97,7 +93,7 @@ export function CustomerScope({ options, scope, myCustomers, onChange }: Readonl
                         onChange={() => onChange(toggleScope(scope, option.name))}
                       />
                       <CustomerBadge name={option.name} className="min-w-0 truncate" />
-                      <span className="ml-auto flex-none text-[11px] tabular-nums text-subtle" data-tip="Active alerts" data-tip-always="">
+                      <span className="ml-auto flex-none text-label tabular-nums text-subtle" data-tip="Active alerts" data-tip-always="">
                         {option.active}
                       </span>
                     </label>
@@ -111,7 +107,7 @@ export function CustomerScope({ options, scope, myCustomers, onChange }: Readonl
                   type="button"
                   disabled={sameAsMine}
                   onClick={() => onChange(myCustomers.slice(0, MAX_SCOPE_CUSTOMERS))}
-                  className="h-6 rounded px-2 text-xs font-medium text-accent hover:bg-hover disabled:opacity-40 disabled:hover:bg-transparent"
+                  className="btn btn-link btn-sm"
                 >
                   My customers
                 </button>
@@ -120,7 +116,7 @@ export function CustomerScope({ options, scope, myCustomers, onChange }: Readonl
                 type="button"
                 disabled={!scoped}
                 onClick={() => onChange([])}
-                className="ml-auto h-6 rounded px-2 text-xs font-medium text-accent hover:bg-hover disabled:opacity-40 disabled:hover:bg-transparent"
+                className="btn btn-link btn-sm ml-auto"
               >
                 All customers
               </button>
@@ -135,7 +131,7 @@ export function CustomerScope({ options, scope, myCustomers, onChange }: Readonl
           aria-label="Show all customers"
           data-tip="Show all customers"
           data-tip-always=""
-          className="flex h-7 flex-none items-center rounded-r-md border border-l-0 border-accent bg-accent-soft px-1.5 text-muted hover:text-fg"
+          className="icon-btn"
         >
           <X size={13} aria-hidden />
         </button>

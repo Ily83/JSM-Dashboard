@@ -15,7 +15,7 @@ import { WIDGET_COMPONENTS, type WidgetActions } from './widgets';
  * The same operations are available with the keyboard in Settings.
  */
 
-const GAP = 8;
+const GAP = 12;
 const ROW_UNIT: Record<Density, number> = { compact: 30, comfortable: 34, spacious: 40 };
 
 interface DashboardProps {
@@ -63,7 +63,7 @@ export const Dashboard = memo(function Dashboard({ stats, density, editing, onDo
   };
 
   return (
-    <div className={cn('flex-none px-3 pt-2', editing && 'bg-accent-soft/40 pb-2')}>
+    <div className="flex-none">
       <div
         ref={gridRef}
         className="dash-grid"
@@ -80,7 +80,7 @@ export const Dashboard = memo(function Dashboard({ stats, density, editing, onDo
               data-widget={placement.id}
               data-size={placement.w <= 3 ? 's' : 'l'}
               data-drop={dropSide}
-              className={cn('dash-cell relative min-w-0', editing && 'rounded-md outline-1 outline-dashed outline-accent/60')}
+              className={cn('dash-cell relative min-w-0', editing && 'rounded-card outline-1 outline-offset-2 outline-dashed outline-accent/70')}
               style={{ gridColumn: `span ${placement.w}`, gridRow: `span ${placement.h}` }}
               onDragOver={editing ? (event) => onDragOver(event, placement.id) : undefined}
               onDrop={editing ? onDrop : undefined}
@@ -92,12 +92,12 @@ export const Dashboard = memo(function Dashboard({ stats, density, editing, onDo
 
               {editing && (
                 <>
-                  <div className="absolute right-1 top-1 flex items-center gap-0.5 rounded bg-raised/95 shadow-sm">
+                  <div className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded-full bg-raised/95 shadow-sm">
                     <button
                       type="button"
                       draggable
                       aria-label={`Move ${def.title}. Drag to another position.`}
-                      className="cursor-grab rounded p-1 text-muted hover:bg-hover hover:text-fg active:cursor-grabbing"
+                      className="icon-btn icon-btn-sm cursor-grab active:cursor-grabbing"
                       onDragStart={(event) => {
                         event.dataTransfer.effectAllowed = 'move';
                         event.dataTransfer.setData('text/plain', placement.id);
@@ -113,14 +113,14 @@ export const Dashboard = memo(function Dashboard({ stats, density, editing, onDo
                       type="button"
                       aria-label={`Hide ${def.title}`}
                       onClick={() => setWidgetVisible(placement.id, false)}
-                      className="rounded p-1 text-muted hover:bg-hover hover:text-fg"
+                      className="icon-btn icon-btn-sm"
                     >
                       <EyeOff size={14} aria-hidden />
                     </button>
                   </div>
                   <hr
                     aria-label={`Resize ${def.title}`}
-                    className="absolute bottom-0 right-0 size-4 cursor-nwse-resize touch-none rounded-br-md border-t-0 border-b-2 border-r-2 border-accent"
+                    className="absolute bottom-0 right-0 size-5 cursor-nwse-resize touch-none rounded-br-[20px] border-t-0 border-b-2 border-r-2 border-accent"
                     onPointerDown={(event) => {
                       event.preventDefault();
                       event.currentTarget.setPointerCapture(event.pointerId);
@@ -135,13 +135,13 @@ export const Dashboard = memo(function Dashboard({ stats, density, editing, onDo
       </div>
 
       {editing && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {hidden.map((placement) => (
             <button
               key={placement.id}
               type="button"
               onClick={() => setWidgetVisible(placement.id, true)}
-              className="flex h-7 items-center gap-1 rounded-md border border-dashed border-line-strong bg-panel px-2 text-xs font-medium text-muted hover:bg-hover hover:text-fg"
+              className="btn btn-dashed gap-1"
             >
               <Plus size={13} aria-hidden />
               {WIDGET_BY_ID[placement.id].title}
@@ -151,12 +151,12 @@ export const Dashboard = memo(function Dashboard({ stats, density, editing, onDo
             <button
               type="button"
               onClick={() => dashboardStore.set(DEFAULT_DASHBOARD())}
-              className="flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-accent hover:bg-hover"
+              className="btn btn-link gap-1"
             >
               <RotateCcw size={13} aria-hidden />
               Reset
             </button>
-            <button type="button" onClick={onDoneEditing} className="h-7 rounded-md bg-accent px-3 text-xs font-semibold text-on-accent">
+            <button type="button" onClick={onDoneEditing} className="btn btn-primary">
               Done
             </button>
           </div>

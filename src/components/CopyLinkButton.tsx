@@ -40,7 +40,7 @@ export function CopyLinkButton({ section, view, alertId }: Readonly<{ section: S
       data-tip={TIP[state]}
       data-tip-always=""
       className={cn(
-        'flex size-7 items-center justify-center rounded-md border border-line-strong bg-panel hover:bg-hover hover:text-fg',
+        'icon-btn icon-btn-line',
         TONE[state],
       )}
     >
