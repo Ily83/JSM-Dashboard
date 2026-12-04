@@ -2,6 +2,33 @@
 
 Newest release first. Each release lists what changed, how to install or update, and what is known not to work yet.
 
+## 0.7.0 (2026-12-04)
+
+A new look, paced Jira requests, and acknowledged alerts that stay acknowledged.
+
+### Update
+
+```bash
+git pull
+npm ci
+```
+
+Desktop app: run `npm run package:windows`, extract the new ZIP to a fresh folder and copy your `.env` and mapping file across. Nothing to change in `.env`.
+
+### Changed
+
+- **New look**: light and dark themes rebuilt on one set of colour tokens, with text contrast of at least 4.5:1 on every background in both. The rules for new screens are in [docs/frontend-rules.md](docs/frontend-rules.md).
+- **Paced Jira requests**: each backend starts at most `JIRA_REQUESTS_PER_SECOND` requests a second (default 4, retries included) and waits out Jira's `Retry-After` for all of them. See [Operations and limitations](README.md#operations-and-limitations).
+
+### Fixed
+
+- An acknowledged alert could show as Open again after an update, such as a duplicate event, while Jira still had it acknowledged. Jira's alert list can be behind the alert itself. The app now shows the alert as it read it from Jira for that version, logs `jira alert list is behind the alert` when the two disagree, and reads it again at the next full sync.
+
+### Verification
+
+- A fake-Jira test replays the production case (list unacknowledged, alert acknowledged, count 100): it fails without the fix and passes with it. A real unacknowledge, and a change Jira makes without a new version, still show as Open.
+- Unit tests and the demo browser tests, including contrast in light and dark, pass.
+
 ## 0.6.0 (2026-11-25)
 
 Your Jira alert notification settings, from the app.
