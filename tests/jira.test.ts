@@ -19,10 +19,11 @@ interface FakeAlert {
   extraProperties?: Record<string, string>;
   description?: string;
   acknowledged?: boolean;
+  count?: number;
   responders?: Array<{ id: string; type: string }>;
 }
 
-function fakeJira(options: { alerts: FakeAlert[]; listOmitsExtraProperties?: boolean; listCount?: number }) {
+function fakeJira(options: { alerts: FakeAlert[]; listOmitsExtraProperties?: boolean; listCount?: number; listOverrides?: Record<string, Partial<FakeAlert>> }) {
   const calls: Array<{ method: string; path: string; query: URLSearchParams; authorization: string | null }> = [];
   let failWith: (() => Response) | null = null;
 
@@ -53,7 +54,9 @@ function fakeJira(options: { alerts: FakeAlert[]; listOmitsExtraProperties?: boo
           ? Date.parse(a.createdAt) >= Number(history[1]) && Date.parse(a.createdAt) < Number(history[2])
           : (a.status === 'open') === wantOpen)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      const values = matching.slice(offset, offset + size).map((a) => {
+      const values = matching.slice(offset, offset + size).map((alert) => {
+        // The search behind the list can be behind the alert itself.
+        const a = { ...alert, ...options.listOverrides?.[alert.id] };
         if (!options.listOmitsExtraProperties) return a;
         const { extraProperties: _e, description: _d, ...rest } = a;
         return rest;
@@ -290,6 +293,63 @@ describe('Jira integration (against a fake API)', () => {
     expect(changed.service).toBe('Billing');
     expect(changed.customers).toContain('Fabrikam');
     expect(changed.detailLoaded).toBe(false);
+  });
+
+  it('keeps an acknowledged alert acknowledged when the list is behind it, and still shows a real change', async () => {
+    const alerts = makeAlerts(2).map((a) => ({ ...a, tags: [], acknowledged: true, count: 100 }));
+    // As seen on a production site: after a duplicate event, Jira's alert
+    // list showed acknowledged alerts as unacknowledged; the alerts were not.
+    const listOverrides: Record<string, Partial<FakeAlert>> = { 'open-0000': { acknowledged: false } };
+    const jira = fakeJira({ alerts, listOmitsExtraProperties: true, listOverrides });
+    const source = new JiraSource(config, rules, new JiraClient(config, 4, jira.fetchImpl));
+    const reads = () => jira.calls.filter((c) => c.path.endsWith('/alerts/open-0000')).length;
+
+    const first = await source.sync(null);
+    expect(first.alerts.get('open-0000')?.status).toBe('acked');
+    const second = await source.sync(first);
+    expect(second.alerts.get('open-0000')).toMatchObject({ status: 'acked', acknowledged: true });
+    expect(reads()).toBe(1);
+
+    // A newer duplicate: the alert is read again in the same run and stays acknowledged.
+    alerts[0]!.updatedAt = new Date(Date.now() + 1000).toISOString();
+    const third = await source.sync(second);
+    const fourth = await source.sync(third);
+    expect(third.alerts.get('open-0000')?.status).toBe('acked');
+    expect(fourth.alerts.get('open-0000')?.status).toBe('acked');
+    expect(reads()).toBe(2);
+
+    // Unacknowledged in Jira: a newer version, shown as it is.
+    alerts[0]!.acknowledged = false;
+    alerts[0]!.updatedAt = new Date(Date.now() + 2000).toISOString();
+    delete listOverrides['open-0000'];
+    const fifth = await source.sync(fourth);
+    expect(fifth.alerts.get('open-0000')).toMatchObject({ status: 'open', acknowledged: false });
+  });
+
+  it('reads a disagreeing alert again on a full sync, in case Jira changed it without a new version', async () => {
+    const alerts = makeAlerts(1).map((a) => ({ ...a, tags: [], acknowledged: true }));
+    const jira = fakeJira({ alerts, listOmitsExtraProperties: true, listOverrides: { 'open-0000': { acknowledged: false } } });
+    const everyRunFull = { ...config, fullSyncMinutes: 0 };
+    const source = new JiraSource(everyRunFull, rules, new JiraClient(everyRunFull, 4, jira.fetchImpl));
+
+    const first = await source.sync(null);
+    expect(first.alerts.get('open-0000')?.status).toBe('acked');
+    alerts[0]!.acknowledged = false; // same updatedAt
+    const second = await source.sync(first);
+    expect(second.alerts.get('open-0000')).toMatchObject({ status: 'open', acknowledged: false });
+  });
+
+  it('reads an alert once per list entry, even when the list shows a later updatedAt than the alert', async () => {
+    const alerts = makeAlerts(1).map((a) => ({ ...a, tags: [], acknowledged: true }));
+    const later = new Date(Date.now() + 5000).toISOString();
+    const jira = fakeJira({ alerts, listOmitsExtraProperties: true, listOverrides: { 'open-0000': { acknowledged: false, updatedAt: later } } });
+    const source = new JiraSource(config, rules, new JiraClient(config, 4, jira.fetchImpl));
+    const reads = () => jira.calls.filter((c) => c.path.endsWith('/alerts/open-0000')).length;
+
+    let snapshot = await source.sync(null);
+    for (let run = 0; run < 3; run++) snapshot = await source.sync(snapshot);
+    expect(snapshot.alerts.get('open-0000')?.status).toBe('acked');
+    expect(reads()).toBe(1);
   });
 
   it('turns HTTP errors into sanitised errors', async () => {

@@ -36,7 +36,7 @@ export interface MapContext {
 
 const RESPONDER_TYPES: ReadonlySet<string> = new Set(['team', 'user', 'escalation', 'schedule']);
 
-function toTime(value: string | null | undefined): number | null {
+export function toTime(value: string | null | undefined): number | null {
   if (!value) return null;
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? ms : null;

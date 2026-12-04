@@ -5,7 +5,7 @@ import type { CustomerMap } from '../customerMap';
 import { log } from '../logger';
 import type { AlertSource, HistoryPage, SourceSnapshot } from '../services/source';
 import { JiraApiError, JiraClient, MAX_OFFSET_PLUS_SIZE, MAX_PAGE_SIZE, type AlertPage } from './client';
-import { mapAlert, toListItem, type MapContext } from './mapper';
+import { mapAlert, toListItem, toTime, type MapContext } from './mapper';
 import type { RawAlert } from './schemas';
 import type { JiraOperations } from './operations';
 
@@ -35,11 +35,21 @@ const MAX_DISAPPEARED_LOOKUPS = 40;
 /** Closed alerts whose details are read per run in "auto" mode, after the open ones. */
 const CLOSED_ENRICH_PER_SYNC = 10;
 
-interface CachedDetail {
-  updatedAt: string | null | undefined;
-  description: RawAlert['description'];
-  extraProperties: RawAlert['extraProperties'];
-  actions: RawAlert['actions'];
+/** An alert as Get alert returned it, and the `updatedAt` its list entry had when it was read. */
+interface ReadAlert {
+  alert: RawAlert;
+  listedAs: string | null | undefined;
+}
+
+/**
+ * Whether an alert read with Get alert is at least as recent as a list entry:
+ * read after the list showed this entry, or read at the same or a later version.
+ */
+function readIsCurrent(read: ReadAlert, listed: RawAlert): boolean {
+  if (read.listedAs === listed.updatedAt || read.alert.updatedAt === listed.updatedAt) return true;
+  const readAt = toTime(read.alert.updatedAt);
+  const listedAt = toTime(listed.updatedAt);
+  return readAt !== null && listedAt !== null && readAt >= listedAt;
 }
 
 interface FetchResult {
@@ -68,7 +78,11 @@ export class JiraSource implements AlertSource {
   private lastFullAt = 0;
   private readonly teamNames: Map<string, string> = new Map();
   private readonly directoryNames = new Map<string, string>();
-  private readonly details = new Map<string, CachedDetail>();
+  /** Alerts read with Get alert, by id: description, extra properties and the authoritative state. */
+  private readonly details = new Map<string, ReadAlert>();
+  /** `updatedAt` of each alert's latest list entry. */
+  private readonly listedAs = new Map<string, string | null | undefined>();
+  private readonly reportedStale = new Set<string>();
   private readonly ctx: MapContext;
 
   constructor(
@@ -166,8 +180,8 @@ export class JiraSource implements AlertSource {
     await this.resolveResponders([...open.raws, ...closed.raws], true);
 
     const alerts = new Map<string, AlertDetail>();
-    for (const raw of closed.raws) alerts.set(raw.id, this.map(raw));
-    for (const raw of open.raws) alerts.set(raw.id, this.map(raw));
+    for (const raw of closed.raws) alerts.set(raw.id, this.map(raw, true));
+    for (const raw of open.raws) alerts.set(raw.id, this.map(raw, true));
     // Alerts created before the lookback window but closed recently are not
     // returned by the query above; keep the ones this process already knows.
     this.carryOverClosed(previous, alerts, lookbackStart);
@@ -301,37 +315,59 @@ export class JiraSource implements AlertSource {
     return this.config.alertQuery ? `(${this.config.alertQuery}) AND ${base}` : base;
   }
 
-  private map(raw: RawAlert): AlertDetail {
-    if (raw.extraProperties === undefined || raw.extraProperties === null) {
-      const cached = this.details.get(raw.id);
-      if (cached) {
-        const merged = {
-          ...raw,
-          extraProperties: cached.extraProperties,
-          description: raw.description ?? cached.description,
-          actions: raw.actions ?? cached.actions,
-        };
-        if (cached.updatedAt === raw.updatedAt) return mapAlert(merged, this.ctx, true);
-        // The alert changed since its details were read (acknowledged,
-        // closed...). Extra properties rarely change: keep showing them, and
-        // let the next enrichment read them again.
-        return { ...mapAlert(merged, this.ctx, false), detailLoaded: false };
-      }
+  /**
+   * Maps a list entry. The list comes from Jira's alert search, which can be
+   * behind the alert itself: alerts acknowledged in Jira were listed as open
+   * again after a duplicate event. So an alert already read with Get alert at
+   * the same or a later version (`updatedAt`) is shown as Get alert answered;
+   * a newer list entry is shown, then read again by the next enrichment.
+   * On a full sync (`recheck`) a disagreement is read again as well, in case
+   * Jira changed the alert without a new `updatedAt`.
+   */
+  private map(raw: RawAlert, recheck = false): AlertDetail {
+    this.listedAs.set(raw.id, raw.updatedAt);
+    const read = this.details.get(raw.id);
+    if (!read) return mapAlert(raw, this.ctx);
+    const cached = read.alert;
+    if (readIsCurrent(read, raw)) {
+      const shown = mapAlert(cached, this.ctx, true);
+      return this.listDisagrees(raw, cached) && recheck ? { ...shown, detailLoaded: false } : shown;
     }
-    return mapAlert(raw, this.ctx);
+    // The alert changed since it was read (acknowledged, closed...). Extra
+    // properties rarely change: keep showing them until they are read again.
+    const merged = {
+      ...raw,
+      extraProperties: raw.extraProperties ?? cached.extraProperties ?? {},
+      description: raw.description ?? cached.description,
+      actions: raw.actions ?? cached.actions,
+    };
+    return { ...mapAlert(merged, this.ctx, false), detailLoaded: false };
+  }
+
+  /** Whether the list disagrees with the alert on its state; logged once per alert version. */
+  private listDisagrees(listed: RawAlert, alert: RawAlert): boolean {
+    const state = (a: RawAlert) => `${a.status ?? 'none'}/${a.acknowledged === true ? 'ack' : 'unack'}${a.snoozed === true ? '/snoozed' : ''}`;
+    if (state(listed) === state(alert)) return false;
+    const key = `${alert.id}@${alert.updatedAt ?? ''}`;
+    if (this.reportedStale.has(key)) return true;
+    if (this.reportedStale.size > 500) this.reportedStale.clear();
+    this.reportedStale.add(key);
+    log.info('jira alert list is behind the alert, showing the alert', {
+      alert: alert.tinyId ?? alert.id,
+      list: state(listed),
+      alertState: state(alert),
+      count: alert.count ?? 'none',
+    });
+    return true;
   }
 
   private rememberDetail(raw: RawAlert): void {
-    this.details.set(raw.id, {
-      updatedAt: raw.updatedAt,
-      description: raw.description,
-      extraProperties: raw.extraProperties ?? {},
-      actions: raw.actions,
-    });
+    this.details.set(raw.id, { alert: raw, listedAs: this.listedAs.get(raw.id) });
   }
 
   private pruneDetailCache(alerts: Map<string, AlertDetail>): void {
     for (const id of this.details.keys()) if (!alerts.has(id)) this.details.delete(id);
+    for (const id of this.listedAs.keys()) if (!alerts.has(id)) this.listedAs.delete(id);
   }
 
   /** Team names label responders. Failure is not fatal: ids are shown instead. */
