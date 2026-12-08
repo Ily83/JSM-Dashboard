@@ -3,9 +3,11 @@ import { BookOpen, Check, Copy, ExternalLink, Star, X } from 'lucide-react';
 import type { Alert, AlertDetail } from '../../shared/types';
 import { useAlertDetail, useMe, useWriteActions } from '../api/hooks';
 import { formatAbsolute, formatRelative } from '../lib/format';
+import { groupKey } from '../lib/alertGroups';
+import { mappedRunbook } from '../lib/opsReview';
 import { useNow } from '../lib/now';
 import { useStore } from '../lib/store';
-import { prefsStore, toggleWatch } from '../state/prefs';
+import { patchPrefs, prefsStore, safeRunbookUrl, sameRunbookKey, toggleWatch, type RunbookMapping } from '../state/prefs';
 import { ActionFeedback, AlertActions, typingIn } from './actions/AlertActions';
 import { ActivitySection, AttachmentsSection, NotesSection, TagEditor } from './actions/AlertExtras';
 import { useActionRunner } from './actions/useActionRunner';
@@ -141,6 +143,42 @@ function Description({ loading, text, error }: Readonly<{ loading: boolean; text
   return <span className="text-subtle">{error ? error.message : '–'}</span>;
 }
 
+function RunbookEditor({ alert, detected, known }: Readonly<{ alert: Alert; detected: string | null; known: boolean }>) {
+  const prefs = useStore(prefsStore);
+  const [kind, setKind] = useState<RunbookMapping['kind']>(alert.service ? 'service' : 'group');
+  const [input, setInput] = useState('');
+  const [error, setError] = useState('');
+  const key = kind === 'service' ? alert.service ?? '' : groupKey(alert).key;
+  const mapping = prefs.runbooks.find((m) => m.kind === kind && sameRunbookKey(kind, m.key, key));
+  const mapped = mappedRunbook(alert, prefs.runbooks);
+  const remove = () => patchPrefs({ runbooks: prefs.runbooks.filter((m) => !(m.kind === kind && sameRunbookKey(kind, m.key, key))) });
+  return (
+    <Section title="Runbook">
+      {detected ? <a className="text-accent hover:underline" href={detected} target="_blank" rel="noopener noreferrer">Alert runbook</a>
+        : known ? <span className="text-warn">No runbook detected</span> : <span className="text-muted">Alert runbook unknown</span>}
+      {mapped && <a className="ml-2 text-accent hover:underline" href={mapped} target="_blank" rel="noopener noreferrer">Mapped runbook</a>}
+      <div className="mt-2 flex flex-wrap gap-1">
+        <select aria-label="Runbook mapping" value={kind} onChange={(e) => { setKind(e.target.value as RunbookMapping['kind']); setError(''); }} className="field">
+          {alert.service && <option value="service">Service: {alert.service}</option>}
+          <option value="group">Alert group</option>
+        </select>
+        <input aria-label="Runbook URL" className="field min-w-0 flex-1" placeholder={mapping?.url ?? 'https://…'} value={input} onChange={(e) => setInput(e.target.value)} />
+        <button type="button" className="btn btn-sm" onClick={() => {
+          const url = safeRunbookUrl(input);
+          if (!url) { setError('Enter an HTTP(S) URL without credentials.'); return; }
+          if (key.length > 500) { setError('The mapping key is too long.'); return; }
+          if (!mapping && prefs.runbooks.length >= 200) { setError('Maximum 200 mappings.'); return; }
+          patchPrefs({ runbooks: [...prefs.runbooks.filter((m) => !(m.kind === kind && sameRunbookKey(kind, m.key, key))), { kind, key, url }] });
+          setInput('');
+          setError('');
+        }}>Save</button>
+        {mapping && <button type="button" className="btn btn-sm" onClick={remove}>Remove</button>}
+      </div>
+      {error && <p role="alert" className="text-caption text-crit">{error}</p>}
+    </Section>
+  );
+}
+
 export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelProps>) {
   const detailQuery = useAlertDetail(alertId, alert?.updatedAt);
   const detail: AlertDetail | undefined = detailQuery.data;
@@ -150,8 +188,10 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
   const me = useMe(allowed.size > 0).data;
   // Prefer the list row for fields both have: it is refreshed by every poll.
   const base: Alert | null = alert ?? detail ?? null;
-  const watched = useStore(prefsStore).watchList.includes(alertId);
-  const runbook = detail ? findRunbook(detail.extraProperties, detail.description) : null;
+  const prefs = useStore(prefsStore);
+  const watched = prefs.watchList.includes(alertId);
+  const detectedRunbook = detail ? findRunbook(detail.extraProperties, detail.description) : null;
+  const runbook = detectedRunbook ?? (base ? mappedRunbook(base, prefs.runbooks) : null);
   const panelRef = useRef<HTMLElement>(null);
   const url = base?.url ?? null;
 
@@ -243,6 +283,7 @@ export function DetailPanel({ alert, alertId, onClose }: Readonly<DetailPanelPro
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
+        <RunbookEditor alert={base} detected={detectedRunbook} known={detail?.detailLoaded === true} />
         <Section title="Affected customers">
           {base.customers.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">

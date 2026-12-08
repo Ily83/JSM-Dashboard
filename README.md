@@ -82,10 +82,18 @@ Rules combine. Services come from configured tags or properties, falling back to
 - Search using plain text or queries such as `priority:P1 AND customer:Acme` or `NOT tag:test`. Select `?` beside search for syntax.
 - Use the customer scope in the top bar to filter KPIs, widgets and the table. Customize widgets and table columns, group repeated alerts, or split the table into lanes.
 - Drag a rectangle over alert rows to select them; hold Ctrl or Command to add to the selection. Drag near a table edge to scroll. Right-click a selected alert for bulk actions, or an unselected alert to select it. Bulk actions remain disabled in read-only mode.
-- Save views locally, share filters with **Copy link**, or use **Settings → Backup** to export and import preferences. Backups exclude credentials and alert records, but may contain customer names and tags.
+- Save views locally, share filters with **Copy link**, or use **Settings → Backup** to export and import preferences. Backups exclude credentials and alert records, but may contain customer names, tags and runbook URLs.
 - Enable the P1 alarm from the top bar; sound and desktop notifications are configured in Settings.
 
 Preferences and saved views are stored in the browser. The P1 alarm watches all loaded alerts, regardless of filters or customer scope.
+
+## OPS review and visualizations
+
+**OPS review** uses the loaded alerts and customer scope. Attention lists unacknowledged, unassigned and older active alerts; its configurable age warning is not an SLA. Handover generates an editable, copyable snapshot with P1/P2 or unassigned alerts, snoozes, maintenance and data quality. Review it before sharing; it can contain customer details. Regenerate to update it.
+
+Noise ranks repeated groups from the loaded list; use History for a wider period. Maintenance shows snoozes and possible coverage by integration name, not policy or sync rules. Runbook coverage stays unknown until alert details are available; service and alert-group mappings are local preferences. Add or remove a mapping in the alert details. Only HTTP(S) links without embedded credentials are accepted.
+
+**Visualizations** builds bar, donut and creation-day line charts by priority, status, customer, service, source, assignee, team, tag or UTC day. Choose alert records or Jira occurrences, creation window and priority, and filter using the alert query syntax; select a table row to inspect alerts. Save chart configurations locally. Charts use the loaded list and current statuses, not a historical status snapshot; customer, tag and team totals may count an alert in multiple groups. Freshness, partial results and throttling are flagged.
 
 ## Alert history
 

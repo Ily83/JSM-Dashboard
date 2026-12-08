@@ -60,6 +60,22 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toBeTruthy();
   });
 
+  it('places the existing My Customers view first without duplicating it', async () => {
+    const user = userEvent.setup();
+    const { nav } = renderSidebar();
+    const myCustomers = within(nav).getByRole('button', { name: 'My Customers' });
+    expect(nav.querySelector('ul > li:first-child button')).toBe(myCustomers);
+    expect(within(nav).getAllByRole('button', { name: 'My Customers' })).toHaveLength(1);
+    await user.click(myCustomers);
+    expect(viewsStore.get().activeViewId).toBe('starter-my-customers');
+    expect(window.location.hash).toBe('#/active');
+  });
+
+  it('does not recreate a removed My Customers view', () => {
+    renderSidebar({ views: viewsStore.get().saved.filter((v) => v.id !== 'starter-my-customers') });
+    expect(screen.queryByRole('button', { name: 'My Customers' })).toBeNull();
+  });
+
   it('shows no counts until the alert list has loaded', () => {
     renderSidebar({ countsKnown: false });
     expect(screen.getByRole('link', { name: 'Critical Alerts' })).toBeTruthy();

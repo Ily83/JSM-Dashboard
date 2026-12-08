@@ -32,12 +32,12 @@ export function useWidgetOn(id: WidgetId): boolean {
 
 const MAINTENANCES_KEY = ['ops', 'maintenances'] as const;
 
-export function useMaintenances() {
+export function useMaintenances(force = false) {
   const on = useWidgetOn('maintenance');
   return useQuery({
     queryKey: MAINTENANCES_KEY,
     queryFn: ({ signal }) => request<MaintenancesResponse>('/api/ops/maintenances', {}, signal),
-    enabled: on,
+    enabled: on || force,
     refetchInterval: 60_000,
     staleTime: 30_000,
     retry: 1,

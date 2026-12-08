@@ -182,7 +182,7 @@ function setPredicate(field: SetField, condition: SetCondition, allowed: readonl
 
 /** Lower-cased text of everything the global search looks at, built once per alert. */
 const searchIndex = new WeakMap<Alert, string>();
-function searchText(alert: Alert): string {
+export function searchText(alert: Alert): string {
   let text = searchIndex.get(alert);
   if (text === undefined) {
     text = [
