@@ -44,6 +44,30 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
   // until a list has arrived the counts are unknown, so none are shown rather than zeros.
   const showCounts = countsKnown;
   const onAlerts = route.page === 'alerts';
+  const myCustomers = views.find((view) => view.id === 'starter-my-customers');
+  const otherViews = views.filter((view) => view.id !== 'starter-my-customers');
+  const savedViewButton = (view: SavedView) => {
+    const active = onAlerts && activeViewId === view.id;
+    return (
+      <li key={view.id}>
+        <button
+          type="button"
+          aria-current={active ? 'page' : undefined}
+          className="nav-item"
+          data-tip={collapsed ? view.name : undefined}
+          data-tip-always=""
+          onClick={() => applyView(view.id)}
+        >
+          {defaultViewId === view.id ? (
+            <Star size={16} aria-label="Default view" className={cn('flex-none fill-current', !active && 'text-warn')} />
+          ) : (
+            <Bookmark size={16} aria-hidden className="flex-none" />
+          )}
+          {!collapsed && <span className="min-w-0 flex-1 truncate text-left" data-tip={view.name}>{view.name}</span>}
+        </button>
+      </li>
+    );
+  };
   return (
     <nav aria-label="Main" className="rail" data-collapsed={collapsed}>
       <div className={cn('flex h-11 flex-none items-center gap-2.5', collapsed ? 'justify-center' : 'px-2')}>
@@ -60,6 +84,7 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
 
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
+          {myCustomers && savedViewButton(myCustomers)}
           {SECTION_IDS.map((id) => {
             const Icon = ICONS[id];
             // A saved view is highlighted instead of its section.
@@ -136,37 +161,12 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
           </li>
         </ul>
 
-        {views.length > 0 && (
+        {otherViews.length > 0 && (
           <>
             {/* Collapsed, the group heading is a thin line; with names, the group's name. */}
             {collapsed ? <hr className="mx-3 my-2 border-line" /> : <h2 className="label px-2.5 pb-1 pt-3">Saved views</h2>}
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
-              {views.map((view) => {
-                const active = onAlerts && activeViewId === view.id;
-                return (
-                  <li key={view.id}>
-                    <button
-                      type="button"
-                      aria-current={active ? 'page' : undefined}
-                      className="nav-item"
-                      data-tip={collapsed ? view.name : undefined}
-                      data-tip-always=""
-                      onClick={() => applyView(view.id)}
-                    >
-                      {defaultViewId === view.id ? (
-                        <Star size={16} aria-label="Default view" className={cn('flex-none fill-current', !active && 'text-warn')} />
-                      ) : (
-                        <Bookmark size={16} aria-hidden className="flex-none" />
-                      )}
-                      {!collapsed && (
-                        <span className="min-w-0 flex-1 truncate text-left" data-tip={view.name}>
-                          {view.name}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
+              {otherViews.map(savedViewButton)}
             </ul>
           </>
         )}
