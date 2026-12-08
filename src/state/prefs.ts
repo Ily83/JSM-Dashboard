@@ -1,6 +1,7 @@
 import { LANE_FIELDS, type LaneBy } from '../lib/tableItems';
 import { FILTER_FIELDS, isFilterFieldId, type FilterFieldId } from '../config/filterFields';
 import { createPersistentStore, isRecord } from '../lib/store';
+import { CHART_FIELDS, CHART_MEASURES, CHART_PERIODS, CHART_PRIORITIES, CHART_TYPES, type SavedChart } from '../lib/visualization';
 
 /** General preferences of one user. */
 
@@ -14,6 +15,16 @@ export interface Profile {
   name: string | null;
   /** Customers the user looks after; drives "My Customers". */
   customers: string[];
+}
+
+export interface RunbookMapping {
+  kind: 'service' | 'group';
+  key: string;
+  url: string;
+}
+
+export function sameRunbookKey(kind: RunbookMapping['kind'], a: string, b: string): boolean {
+  return kind === 'service' ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
 export interface Preferences {
@@ -47,6 +58,9 @@ export interface Preferences {
   p1Desktop: boolean;
   /** Alert ids the user follows ("Watching"). */
   watchList: string[];
+  attentionMinutes: number;
+  runbooks: RunbookMapping[];
+  charts: SavedChart[];
 }
 
 export const MAX_WATCHED = 200;
@@ -86,6 +100,9 @@ export const DEFAULT_PREFS = (): Preferences => ({
   p1Sound: false,
   p1Desktop: false,
   watchList: [],
+  attentionMinutes: 60,
+  runbooks: [],
+  charts: [],
 });
 
 const bool = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback);
@@ -123,7 +140,51 @@ export function sanitizePrefs(stored: unknown, fallback: Preferences = DEFAULT_P
     watchList: Array.isArray(stored.watchList)
       ? [...new Set(stored.watchList.filter((id): id is string => typeof id === 'string' && /^[A-Za-z0-9._-]{1,128}$/.test(id)))].slice(-MAX_WATCHED)
       : [],
+    attentionMinutes: typeof stored.attentionMinutes === 'number' && Number.isInteger(stored.attentionMinutes) && stored.attentionMinutes >= 1 && stored.attentionMinutes <= 10080 ? stored.attentionMinutes : 60,
+    runbooks: sanitizeRunbooks(stored.runbooks),
+    charts: sanitizeCharts(stored.charts),
   };
+}
+
+function sanitizeCharts(value: unknown): SavedChart[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item): SavedChart[] => {
+    if (!isRecord(item) || typeof item.name !== 'string' || !item.name.trim()
+      || !(CHART_FIELDS as readonly unknown[]).includes(item.field)
+      || !(CHART_TYPES as readonly unknown[]).includes(item.type)
+      || !(CHART_MEASURES as readonly unknown[]).includes(item.measure)
+      || !(CHART_PERIODS as readonly unknown[]).includes(item.period)
+      || !(CHART_PRIORITIES as readonly unknown[]).includes(item.priority)
+      || (item.type === 'line' && item.field !== 'day')) return [];
+    return [{ name: item.name.trim().slice(0, 80), field: item.field, type: item.type, measure: item.measure, period: item.period,
+      priority: item.priority, query: typeof item.query === 'string' ? item.query.slice(0, 1000) : '' } as SavedChart];
+  }).slice(0, 20);
+}
+
+export function safeRunbookUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeRunbooks(value: unknown): RunbookMapping[] {
+  if (!Array.isArray(value)) return [];
+  const result: RunbookMapping[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (!isRecord(item) || (item.kind !== 'service' && item.kind !== 'group') || typeof item.key !== 'string' || typeof item.url !== 'string') continue;
+    const key = item.key.trim().slice(0, 500);
+    const url = safeRunbookUrl(item.url);
+    const identity = `${item.kind}:${item.kind === 'service' ? key.toLowerCase() : key}`;
+    if (!key || !url || seen.has(identity)) continue;
+    seen.add(identity);
+    result.push({ kind: item.kind, key, url });
+    if (result.length >= 200) break;
+  }
+  return result;
 }
 
 export const prefsStore = createPersistentStore<Preferences>('prefs:v1', DEFAULT_PREFS, sanitizePrefs);

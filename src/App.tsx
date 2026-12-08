@@ -41,6 +41,8 @@ const HistoryView = lazy(() => import('./components/HistoryView').then((m) => ({
 const WorkflowsView = lazy(() => import('./components/WorkflowsView').then((m) => ({ default: m.WorkflowsView })));
 const NotificationsView = lazy(() => import('./components/NotificationsView').then((m) => ({ default: m.NotificationsView })));
 const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
+const OpsReview = lazy(() => import('./components/OpsReview').then((m) => ({ default: m.OpsReview })));
+const Visualizations = lazy(() => import('./components/Visualizations').then((m) => ({ default: m.Visualizations })));
 const PAGE_FALLBACK = (
   <div className="card grid min-h-0 flex-1 content-start gap-2 p-4" aria-busy="true">
     <div className="skeleton h-5 w-1/3" />
@@ -92,6 +94,8 @@ function pageTitle(page: Route['page'], views: ViewsData, sectionLabel: string):
   if (page === 'history') return 'Alert history';
   if (page === 'workflows') return 'Workflows';
   if (page === 'notifications') return 'Alert notifications';
+  if (page === 'ops') return 'OPS review';
+  if (page === 'visualizations') return 'Visualizations';
   return views.saved.find((v) => v.id === views.activeViewId)?.name ?? sectionLabel;
 }
 
@@ -255,7 +259,7 @@ export function App() {
             onToggle: toggleAlarm,
           }}
           scope={
-            route.page === 'alerts' ? (
+            route.page === 'alerts' || route.page === 'ops' || route.page === 'visualizations' ? (
               <CustomerScope options={scopeOptions} scope={customerScope} myCustomers={prefs.profile.customers} onChange={(next) => patchPrefs({ customerScope: next })} />
             ) : undefined
           }
@@ -300,6 +304,10 @@ export function App() {
           {route.page === 'notifications' && <NotificationsView />}
           {route.page === 'workflows' && <WorkflowsView alerts={loadedAlerts} site={status.data?.site} ready={alertsQuery.data !== undefined}
             limited={Boolean(meta?.truncated || meta?.stale || meta?.skipped)} />}
+          {route.page === 'ops' && <OpsReview alerts={alerts} meta={meta} requestError={requestError}
+            ready={alertsQuery.data !== undefined} scope={customerScope} />}
+          {route.page === 'visualizations' && <Visualizations alerts={alerts} meta={meta} requestError={requestError}
+            ready={alertsQuery.data !== undefined} scope={customerScope} />}
         </Suspense>
         </PageErrorBoundary>
         {route.page === 'alerts' && (

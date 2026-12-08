@@ -1,5 +1,5 @@
 import { memo, useSyncExternalStore } from 'react';
-import { Activity, Bell, Bookmark, CalendarDays, CheckCheck, CircleCheck, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings, Siren, Star, Workflow, type LucideIcon } from 'lucide-react';
+import { Activity, BarChart3, Bell, Bookmark, CalendarDays, CheckCheck, CircleCheck, ClipboardList, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings, Siren, Star, Workflow, type LucideIcon } from 'lucide-react';
 import { SECTIONS, SECTION_IDS, type SectionId } from '../config/sections';
 import { cn } from '../lib/cn';
 import type { Route } from '../lib/router';
@@ -93,6 +93,20 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
               </li>
             );
           })}
+          <li>
+            <a href="#/ops" aria-current={route.page === 'ops' ? 'page' : undefined} aria-label="OPS review"
+              className="nav-item" data-tip={collapsed ? 'OPS review' : undefined} data-tip-always="">
+              <ClipboardList size={17} aria-hidden className="flex-none" />
+              {!collapsed && 'OPS review'}
+            </a>
+          </li>
+          <li>
+            <a href="#/visualizations" aria-current={route.page === 'visualizations' ? 'page' : undefined} aria-label="Visualizations"
+              className="nav-item" data-tip={collapsed ? 'Visualizations' : undefined} data-tip-always="">
+              <BarChart3 size={17} aria-hidden className="flex-none" />
+              {!collapsed && 'Visualizations'}
+            </a>
+          </li>
           <li>
             <a
               href="#/history"

@@ -56,6 +56,9 @@ function syncTip({ meta, requestError }: SyncProps, last: number | null): string
   return [
     last ? `Last successful sync: ${formatAbsolute(last)}` : 'No successful sync yet',
     meta?.lastSyncDurationMs == null ? '' : `Duration: ${meta.lastSyncDurationMs} ms`,
+    meta?.truncated ? 'Alert list is limited' : '',
+    meta?.skipped ? `${meta.skipped} alerts skipped` : '',
+    meta?.retryAt && meta.retryAt > Date.now() ? `Rate limited until ${formatAbsolute(meta.retryAt)}` : '',
     requestError ?? meta?.error ?? '',
   ]
     .filter(Boolean)
@@ -77,6 +80,9 @@ function SyncStatus(props: Readonly<SyncProps>) {
       <Icon size={14} aria-hidden className={cn('flex-none', className)} />
       {/* On a phone the icon carries the state; the text stays for screen readers. */}
       <span className="max-sm:sr-only">{syncText(props, failed, last, now)}</span>
+      {(meta?.truncated || Boolean(meta?.skipped) || (meta?.retryAt != null && meta.retryAt > now)) && (
+        <span className="font-semibold text-warn">Limited</span>
+      )}
     </output>
   );
 }
