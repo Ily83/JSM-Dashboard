@@ -113,10 +113,10 @@ describe('SettingsView', () => {
     expect(prefsStore.get().profile.name).toBeNull();
 
     const profile = card('Profile');
-    expect(within(profile).getAllByRole('checkbox').map((box) => box.textContent)).toEqual(['Acme', 'Globex']);
-    const acme = within(profile).getByRole('checkbox', { name: 'Acme' });
+    expect(within(profile).getAllByRole('button', { pressed: false }).map((chip) => chip.textContent)).toEqual(['Acme', 'Globex']);
+    const acme = within(profile).getByRole('button', { name: 'Acme' });
     await user.click(acme);
-    expect(acme.getAttribute('aria-checked')).toBe('true');
+    expect(acme.getAttribute('aria-pressed')).toBe('true');
     expect(prefsStore.get().profile.customers).toEqual(['Acme']);
     await user.click(acme);
     expect(prefsStore.get().profile.customers).toEqual([]);

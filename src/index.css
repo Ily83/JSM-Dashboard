@@ -48,6 +48,19 @@
   --p3: #6f5300;
   --p4: var(--info);
   --p5: var(--fg-subtle);
+  /* The parts of a donut, the same in both themes. */
+  --series-1: #3788d8;
+  --series-2: #e78338;
+  --series-3: #8a61cb;
+  --series-4: #25a483;
+  --series-5: #c95d78;
+  --series-6: #b79520;
+  --series-7: #3b9eb6;
+  --series-8: #a16b4b;
+  --series-9: #697bc8;
+  --series-10: #8c9c42;
+  --series-11: #cf719a;
+  --series-12: #7b8b92;
   --shadow-card: 0 1px 2px oklch(0.25 0.02 var(--h) / 0.05), 0 18px 36px -26px oklch(0.25 0.035 var(--h) / 0.4);
   --shadow: 0 2px 6px oklch(0.25 0.02 var(--h) / 0.08), 0 28px 60px -24px oklch(0.25 0.035 var(--h) / 0.45);
   --glow:

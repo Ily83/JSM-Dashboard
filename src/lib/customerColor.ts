@@ -12,8 +12,8 @@ export function customerHue(name: string): number {
   let hue = cache.get(key);
   if (hue === undefined) {
     let hash = 2166136261;
-    for (let i = 0; i < key.length; i += 1) {
-      hash ^= key.charCodeAt(i);
+    for (const char of key) {
+      hash ^= char.codePointAt(0)!;
       hash = Math.imul(hash, 16777619);
     }
     hue = HUES[(hash >>> 0) % HUES.length]!;

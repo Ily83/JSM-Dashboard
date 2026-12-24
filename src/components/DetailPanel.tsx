@@ -154,8 +154,8 @@ function RunbookEditor({ alert, detected, known }: Readonly<{ alert: Alert; dete
   const remove = () => patchPrefs({ runbooks: prefs.runbooks.filter((m) => !(m.kind === kind && sameRunbookKey(kind, m.key, key))) });
   return (
     <Section title="Runbook">
-      {detected ? <a className="text-accent hover:underline" href={detected} target="_blank" rel="noopener noreferrer">Alert runbook</a>
-        : known ? <span className="text-warn">No runbook detected</span> : <span className="text-muted">Alert runbook unknown</span>}
+      {detected && <a className="text-accent hover:underline" href={detected} target="_blank" rel="noopener noreferrer">Alert runbook</a>}
+      {!detected && (known ? <span className="text-warn">No runbook detected</span> : <span className="text-muted">Alert runbook unknown</span>)}
       {mapped && <a className="ml-2 text-accent hover:underline" href={mapped} target="_blank" rel="noopener noreferrer">Mapped runbook</a>}
       <div className="mt-2 flex flex-wrap gap-1">
         <select aria-label="Runbook mapping" value={kind} onChange={(e) => { setKind(e.target.value as RunbookMapping['kind']); setError(''); }} className="field">

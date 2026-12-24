@@ -377,8 +377,7 @@ export function SettingsView({ status, assignees, customers }: Readonly<Settings
                   <button
                     key={name}
                     type="button"
-                    role="checkbox"
-                    aria-checked={selected}
+                    aria-pressed={selected}
                     onClick={() => toggleCustomer(name)}
                     className={cn('rounded-ctl p-0.5', selected ? 'outline-2 outline-accent' : 'opacity-50 hover:opacity-100')}
                   >

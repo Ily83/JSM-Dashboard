@@ -193,7 +193,7 @@ test.describe('actions', () => {
       if (request.method() === 'POST' && request.url().includes('/actions')) writes += 1;
     });
     const row = rows(page).nth(2);
-    await expect(row).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(row).toHaveAttribute('aria-keyshortcuts', 'Shift+F10');
     await row.focus();
     await page.keyboard.press('Shift+F10');
     const menu = page.getByRole('menu', { name: 'Alert actions' });

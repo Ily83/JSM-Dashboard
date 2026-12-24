@@ -54,6 +54,7 @@ test('History: finished results stay when another analysis takes over, and polli
   page.on('request', (request) => {
     if (request.method() === 'GET' && /\/api\/history-analysis$/.test(request.url())) polls += 1;
   });
+  await page.clock.install();
   await page.goto('/#/history');
   await page.getByRole('button', { name: 'Past 12 months' }).click();
   await page.getByRole('button', { name: 'Analyze', exact: true }).click();
@@ -66,7 +67,8 @@ test('History: finished results stay when another analysis takes over, and polli
 
   // Finished: no more status polls (they ran every 2 s).
   const settled = polls;
-  await page.waitForTimeout(2_500);
+  await page.clock.fastForward(5_000);
+  await page.evaluate(() => fetch('/api/status')); // a poll started by the jump would be seen before this answer
   expect(polls).toBe(settled);
 
   // Another tab analyzes last month: the server now keeps only that job.

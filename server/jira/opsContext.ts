@@ -205,13 +205,13 @@ export class JiraOpsContext implements OpsContextSource {
       if (ENTITY_TYPES.has(type)) kinds.add(type as MaintenanceEntityType);
     }
     const entityNames = new Map<string, string>();
-    for (const kind of kinds) {
+    await Promise.all([...kinds].map(async (kind) => {
       try {
         for (const e of await this.entities(kind)) entityNames.set(`${kind}:${e.id}`, e.name);
       } catch {
         // Names unknown: rules are shown by type, and no alert is marked as covered.
       }
-    }
+    }));
     const maintenances = sortMaintenances(
       raws
         .map(({ raw, teamId }) => mapMaintenance(raw, teamId, teamNames, entityNames))

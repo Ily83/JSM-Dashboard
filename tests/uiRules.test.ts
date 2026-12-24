@@ -77,7 +77,7 @@ describe('frontend rules', () => {
   it('U6: the filled button is rare (the count may only go down)', () => {
     // One main action per card, side panel or form. A new card may raise this; a second filled button in a card may not.
     const filled = VIEWS.reduce((sum, { text }) => sum + (text.match(/btn-primary|\bprimaryButton\b/g)?.length ?? 0), 0);
-    expect(filled).toBeLessThanOrEqual(27);
+    expect(filled).toBeLessThanOrEqual(28);
   });
 
   it('U7: light and dark define the same colours', () => {

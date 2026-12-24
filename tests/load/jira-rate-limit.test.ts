@@ -162,7 +162,7 @@ describe('Jira load test with no network', () => {
       const after = upstream.attempts.length;
       const forced = await Promise.all(stores.flatMap((store, i) => results[i].meta.stale ? [store.getAlerts({ force: true })] : []));
       expect(forced.every(result => result.meta.stale && result.alerts.length === total)).toBe(true);
-      expect(upstream.attempts.length).toBe(after);
+      expect(upstream.attempts).toHaveLength(after);
       rounds.push({ requests: attempts.length, limited: attempts.filter(attempt => attempt.limited).length, stale: cached.length });
     }
 

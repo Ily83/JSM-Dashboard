@@ -75,9 +75,11 @@ export function OpsReview({ alerts, meta, requestError, ready, scope }: Readonly
   return (
     <div className="relative flex min-h-0 flex-1 gap-3">
       <main className="card flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="flex flex-wrap gap-1 border-b border-line p-2" role="tablist" aria-label="OPS review">
-          {TABS.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id}
-            className={`btn btn-sm ${tab === item.id ? 'btn-primary' : ''}`} onClick={() => { setTab(item.id); setSelected(null); }}>{item.label}</button>)}
+        <div className="flex border-b border-line p-2">
+          <div className="seg" role="tablist" aria-label="OPS review">
+            {TABS.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id}
+              className="seg-item" onClick={() => { setTab(item.id); setSelected(null); }}>{item.label}</button>)}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2 text-caption text-muted">
           <span>{meta?.lastSyncAt ? `Synced ${formatRelative(meta.lastSyncAt, now)}` : 'Not synced'}</span>
@@ -90,7 +92,8 @@ export function OpsReview({ alerts, meta, requestError, ready, scope }: Readonly
               {tab === 'attention' && <>
                 <div className="flex flex-wrap items-center gap-2 p-3">
                   <strong>{attention.length} need attention</strong>
-                  <label className="ml-auto flex items-center gap-2 text-caption">Age warning
+                  <label className="ml-auto flex items-center gap-2 text-caption">
+                    <span>Age warning</span>
                     <input type="number" min="1" max="10080" aria-label="Age warning in minutes" className="field w-20"
                       value={ageInput} onChange={(e) => {
                         setAgeInput(e.target.value);
@@ -111,7 +114,7 @@ export function OpsReview({ alerts, meta, requestError, ready, scope }: Readonly
                   <button type="button" className="btn" disabled={!handover} onClick={() => {
                     void navigator.clipboard.writeText(handover).then(() => setCopyStatus('Copied'), () => setCopyStatus('Copy failed; select the text.'));
                   }}>Copy</button>
-                  <span role="status" className="text-caption text-muted">{copyStatus}</span>
+                  <output className="text-caption text-muted">{copyStatus}</output>
                   <span className="text-caption text-muted">Review before sharing; may contain customer details.</span>
                 </div>
                 <textarea aria-label="Handover draft" rows={18} value={handover} onChange={(e) => setHandover(e.target.value)}
