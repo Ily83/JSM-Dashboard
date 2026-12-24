@@ -13,6 +13,14 @@ const ICONS: Record<SectionId, LucideIcon> = {
   resolved: CircleCheck,
 };
 
+const PAGES: ReadonlyArray<{ page: Route['page']; label: string; icon: LucideIcon }> = [
+  { page: 'ops', label: 'OPS review', icon: ClipboardList },
+  { page: 'visualizations', label: 'Visualizations', icon: BarChart3 },
+  { page: 'history', label: 'Alert history', icon: CalendarDays },
+  { page: 'workflows', label: 'Workflows', icon: Workflow },
+  { page: 'notifications', label: 'Alert notifications', icon: Bell },
+];
+
 interface SidebarProps {
   route: Route;
   counts: Record<SectionId, number>;
@@ -36,38 +44,66 @@ function subscribeNarrowScreen(onChange: () => void): () => void {
 
 const isNarrowScreen = () => globalThis.matchMedia(NARROW_SCREEN).matches;
 
+/** The icon rail shows no text, so the tooltip and the accessible name say what an icon is for. */
+const railLabel = (collapsed: boolean, label: string) => (collapsed ? { 'data-tip': label, 'aria-label': label } : {});
+
+function PageLink({ page, label, icon: Icon, active, collapsed }: Readonly<(typeof PAGES)[number] & { active: boolean; collapsed: boolean }>) {
+  return (
+    <a href={`#/${page}`} aria-current={active ? 'page' : undefined} className="nav-item" data-tip-always="" {...railLabel(collapsed, label)}>
+      <Icon size={17} aria-hidden className="flex-none" />
+      {!collapsed && label}
+    </a>
+  );
+}
+
+function SectionLink({ id, count, active, collapsed }: Readonly<{ id: SectionId; count: number | null; active: boolean; collapsed: boolean }>) {
+  const Icon = ICONS[id];
+  const { label } = SECTIONS[id];
+  const alarming = id === 'critical' && !!count;
+  return (
+    <a
+      href={`#/${id}`}
+      aria-current={active ? 'page' : undefined}
+      className="nav-item"
+      data-tip-always=""
+      {...railLabel(collapsed, count === null ? label : `${label} (${count})`)}
+      onClick={(event) => {
+        event.preventDefault();
+        openSection(id);
+      }}
+    >
+      <Icon size={17} aria-hidden className={cn('flex-none', alarming && !active && 'text-crit')} />
+      {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
+      {!collapsed && count !== null && <span className="nav-count" data-alert={alarming}>{count}</span>}
+    </a>
+  );
+}
+
+function SavedViewButton({ view, active, isDefault, collapsed }: Readonly<{ view: SavedView; active: boolean; isDefault: boolean; collapsed: boolean }>) {
+  return (
+    <button type="button" aria-current={active ? 'page' : undefined} className="nav-item" data-tip-always="" {...railLabel(collapsed, isDefault ? `${view.name} (default view)` : view.name)} onClick={() => applyView(view.id)}>
+      {isDefault ? (
+        <Star size={16} aria-label="Default view" className={cn('flex-none fill-current', !active && 'text-warn')} />
+      ) : (
+        <Bookmark size={16} aria-hidden className="flex-none" />
+      )}
+      {!collapsed && <span className="min-w-0 flex-1 truncate text-left" data-tip={view.name}>{view.name}</span>}
+    </button>
+  );
+}
+
 export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, collapsed: collapsedPreference, onToggle, views, activeViewId, defaultViewId }: SidebarProps) {
   // Narrow screens get the icon rail whatever the preference, which still applies on wider ones.
   const narrow = useSyncExternalStore(subscribeNarrowScreen, isNarrowScreen, () => false);
   const collapsed = collapsedPreference || narrow;
-  // History does not load alerts (unless the P1 alarm polls them), and the first load takes a moment:
-  // until a list has arrived the counts are unknown, so none are shown rather than zeros.
-  const showCounts = countsKnown;
   const onAlerts = route.page === 'alerts';
   const myCustomers = views.find((view) => view.id === 'starter-my-customers');
   const otherViews = views.filter((view) => view.id !== 'starter-my-customers');
-  const savedViewButton = (view: SavedView) => {
-    const active = onAlerts && activeViewId === view.id;
-    return (
-      <li key={view.id}>
-        <button
-          type="button"
-          aria-current={active ? 'page' : undefined}
-          className="nav-item"
-          data-tip={collapsed ? view.name : undefined}
-          data-tip-always=""
-          onClick={() => applyView(view.id)}
-        >
-          {defaultViewId === view.id ? (
-            <Star size={16} aria-label="Default view" className={cn('flex-none fill-current', !active && 'text-warn')} />
-          ) : (
-            <Bookmark size={16} aria-hidden className="flex-none" />
-          )}
-          {!collapsed && <span className="min-w-0 flex-1 truncate text-left" data-tip={view.name}>{view.name}</span>}
-        </button>
-      </li>
-    );
-  };
+  const savedView = (view: SavedView) => (
+    <li key={view.id}>
+      <SavedViewButton view={view} active={onAlerts && activeViewId === view.id} isDefault={defaultViewId === view.id} collapsed={collapsed} />
+    </li>
+  );
   return (
     <nav aria-label="Main" className="rail" data-collapsed={collapsed}>
       <div className={cn('flex h-11 flex-none items-center gap-2.5', collapsed ? 'justify-center' : 'px-2')}>
@@ -84,81 +120,19 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
 
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
-          {myCustomers && savedViewButton(myCustomers)}
-          {SECTION_IDS.map((id) => {
-            const Icon = ICONS[id];
-            // A saved view is highlighted instead of its section.
-            const active = onAlerts && route.section === id && activeViewId === null;
-            const countTip = showCounts ? ` (${counts[id]})` : '';
-            return (
-              <li key={id}>
-                <a
-                  href={`#/${id}`}
-                  aria-current={active ? 'page' : undefined}
-                  className="nav-item"
-                  data-tip={collapsed ? `${SECTIONS[id].label}${countTip}` : undefined}
-                  data-tip-always=""
-                  onClick={(event) => {
-                    event.preventDefault();
-                    openSection(id);
-                  }}
-                >
-                  <Icon size={17} aria-hidden className={cn('flex-none', id === 'critical' && counts.critical > 0 && !active && 'text-crit')} />
-                  {!collapsed && (
-                    <>
-                      <span className="min-w-0 flex-1 truncate">{SECTIONS[id].label}</span>
-                      {showCounts && (
-                        <span className="nav-count" data-alert={id === 'critical' && counts.critical > 0}>
-                          {counts[id]}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </a>
-              </li>
-            );
-          })}
-          <li>
-            <a href="#/ops" aria-current={route.page === 'ops' ? 'page' : undefined} aria-label="OPS review"
-              className="nav-item" data-tip={collapsed ? 'OPS review' : undefined} data-tip-always="">
-              <ClipboardList size={17} aria-hidden className="flex-none" />
-              {!collapsed && 'OPS review'}
-            </a>
-          </li>
-          <li>
-            <a href="#/visualizations" aria-current={route.page === 'visualizations' ? 'page' : undefined} aria-label="Visualizations"
-              className="nav-item" data-tip={collapsed ? 'Visualizations' : undefined} data-tip-always="">
-              <BarChart3 size={17} aria-hidden className="flex-none" />
-              {!collapsed && 'Visualizations'}
-            </a>
-          </li>
-          <li>
-            <a
-              href="#/history"
-              aria-current={route.page === 'history' ? 'page' : undefined}
-              aria-label="Alert history"
-              className="nav-item"
-              data-tip={collapsed ? 'Alert history' : undefined}
-              data-tip-always=""
-            >
-              <CalendarDays size={17} aria-hidden className="flex-none" />
-              {!collapsed && 'Alert history'}
-            </a>
-          </li>
-          <li>
-            <a href="#/workflows" aria-current={route.page === 'workflows' ? 'page' : undefined} aria-label="Workflows"
-              className="nav-item" data-tip={collapsed ? 'Workflows' : undefined} data-tip-always="">
-              <Workflow size={17} aria-hidden className="flex-none" />
-              {!collapsed && 'Workflows'}
-            </a>
-          </li>
-          <li>
-            <a href="#/notifications" aria-current={route.page === 'notifications' ? 'page' : undefined} aria-label="Alert notifications"
-              className="nav-item" data-tip={collapsed ? 'Alert notifications' : undefined} data-tip-always="">
-              <Bell size={17} aria-hidden className="flex-none" />
-              {!collapsed && 'Alert notifications'}
-            </a>
-          </li>
+          {myCustomers && savedView(myCustomers)}
+          {SECTION_IDS.map((id) => (
+            <li key={id}>
+              {/* A saved view is highlighted instead of its section. History does not load alerts (unless the P1 alarm polls
+                  them), and the first load takes a moment: until then the counts are unknown, so none are shown. */}
+              <SectionLink id={id} count={countsKnown ? counts[id] : null} active={onAlerts && route.section === id && activeViewId === null} collapsed={collapsed} />
+            </li>
+          ))}
+          {PAGES.map((item) => (
+            <li key={item.page}>
+              <PageLink {...item} active={route.page === item.page} collapsed={collapsed} />
+            </li>
+          ))}
         </ul>
 
         {otherViews.length > 0 && (
@@ -166,23 +140,14 @@ export const Sidebar = memo(function Sidebar({ route, counts, countsKnown, colla
             {/* Collapsed, the group heading is a thin line; with names, the group's name. */}
             {collapsed ? <hr className="mx-3 my-2 border-line" /> : <h2 className="label px-2.5 pb-1 pt-3">Saved views</h2>}
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
-              {otherViews.map(savedViewButton)}
+              {otherViews.map(savedView)}
             </ul>
           </>
         )}
       </div>
 
       <div className="grid flex-none gap-0.5 border-t border-line pt-2">
-        <a
-          href="#/settings"
-          aria-current={route.page === 'settings' ? 'page' : undefined}
-          className="nav-item"
-          data-tip={collapsed ? 'Settings' : undefined}
-          data-tip-always=""
-        >
-          <Settings size={17} aria-hidden className="flex-none" />
-          {!collapsed && 'Settings'}
-        </a>
+        <PageLink page="settings" label="Settings" icon={Settings} active={route.page === 'settings'} collapsed={collapsed} />
         {/* No toggle where the rail is forced: it would change nothing on this screen. */}
         {!narrow && (
           <button type="button" onClick={onToggle} aria-expanded={!collapsed} className="nav-item" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>

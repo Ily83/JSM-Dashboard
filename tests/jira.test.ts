@@ -139,7 +139,7 @@ describe('Jira integration (against a fake API)', () => {
     expect(new Set(jira.calls.map((c) => c.method))).toEqual(new Set(['GET']));
     const listCalls = jira.calls.filter((c) => c.path.endsWith('/v1/alerts'));
     expect(listCalls.every((c) => Number(c.query.get('size')) <= 100)).toBe(true);
-    expect(listCalls.filter((c) => c.query.get('query') === 'status: open').length).toBe(3); // 100 + 100 + 50
+    expect(listCalls.filter((c) => c.query.get('query') === 'status: open')).toHaveLength(3); // 100 + 100 + 50
     expect(listCalls.every((c) => c.path.startsWith('/jsm/ops/api/cloud-123/'))).toBe(true);
     const expected = `Basic ${Buffer.from('ops@example.com:ATATT-secret-token-value').toString('base64')}`;
     expect(listCalls.every((c) => c.authorization === expected)).toBe(true);
@@ -259,11 +259,11 @@ describe('Jira integration (against a fake API)', () => {
     const first = await source.sync(null);
     const details = () => jira.calls.filter((c) => /\/v1\/alerts\/open-/.test(c.path)).length;
     expect(details()).toBe(4);
-    expect([...first.alerts.values()].filter((a) => a.customers.includes('Fabrikam')).length).toBe(4);
+    expect([...first.alerts.values()].filter((a) => a.customers.includes('Fabrikam'))).toHaveLength(4);
 
     const second = await source.sync(first);
     expect(details()).toBe(8); // four more, the first four come from the cache
-    expect([...second.alerts.values()].filter((a) => a.customers.includes('Fabrikam')).length).toBe(8);
+    expect([...second.alerts.values()].filter((a) => a.customers.includes('Fabrikam'))).toHaveLength(8);
 
     await source.sync(second);
     const third = await source.sync(second);
@@ -370,7 +370,7 @@ describe('Jira integration (against a fake API)', () => {
     const sent = jira.calls.length;
     const waiting = (await client.listAlerts({ offset: 0, size: 10 }).catch((e: unknown) => e)) as JiraApiError;
     expect(waiting.kind).toBe('rate_limit');
-    expect(jira.calls.length).toBe(sent);
+    expect(jira.calls).toHaveLength(sent);
 
     jira.setFailure(() => new Response('<html>gateway</html>', { status: 200 }));
     const fresh = new JiraClient(config, 4, jira.fetchImpl);
@@ -431,7 +431,7 @@ describe('AlertStore', () => {
 
     const callsBefore = jira.calls.length;
     await store.getAlerts({ force: true }); // must not hit Jira while rate limited
-    expect(jira.calls.length).toBe(callsBefore);
+    expect(jira.calls).toHaveLength(callsBefore);
   });
 });
 

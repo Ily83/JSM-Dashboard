@@ -8,7 +8,7 @@ test('Operations widgets: maintenance windows (create and end), heartbeats, on c
   });
   await page.goto('/#/active');
   await expect(page.locator('.at-row').first()).toBeVisible();
-  await page.waitForTimeout(800);
+  await page.waitForLoadState('networkidle');
   expect(opsCalls, 'no Operations requests while the widgets are off').toEqual([]);
 
   await page.getByRole('button', { name: 'Customize dashboard' }).click();

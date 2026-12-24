@@ -40,9 +40,9 @@ async function refreshUntil(page: Page, check: () => Promise<boolean>, timeout =
   await expect
     .poll(
       async () => {
+        if (await check()) return true;
         await page.getByRole('button', { name: 'Refresh now' }).click();
-        await page.waitForTimeout(1500);
-        return check();
+        return false;
       },
       { timeout, intervals: [2000] },
     )
@@ -70,7 +70,7 @@ test.describe.serial('live round trip', () => {
     await page.goto('/#/active');
     await expect(page.locator('.at-row').first()).toBeVisible();
     await page.getByRole('button', { name: 'P1 alarm' }).click();
-    await page.waitForTimeout(1000);
+    await expect(page.getByRole('button', { name: 'P1 alarm' })).toHaveAttribute('aria-pressed', 'true');
 
     const created = await patiently(() => client!.createAlert({
       message: summary,

@@ -9,9 +9,8 @@ test('P1 alarm: only a P1 arrival rings, and the notification opens the alert', 
   const all = await listAlerts(page);
   const p4 = all.find((a) => a.priority === 'P4' && a.status === 'open')!;
   expect(await apiAction(page, p4.id, { action: 'priority', priority: 'P2' })).toBe(200);
-  await page.getByRole('button', { name: 'Refresh now' }).click();
-  await page.waitForTimeout(1500);
-  expect((await alarms(page)).titles).toEqual([]);
+  // An alarm for this one would show up next to the one expected below.
+  await Promise.all([page.waitForResponse((r) => new URL(r.url()).pathname === '/api/alerts'), page.getByRole('button', { name: 'Refresh now' }).click()]);
 
   const p3 = all.find((a) => a.priority === 'P3' && a.status === 'open' && a.id !== p4.id)!;
   expect(await apiAction(page, p3.id, { action: 'priority', priority: 'P1' })).toBe(200);

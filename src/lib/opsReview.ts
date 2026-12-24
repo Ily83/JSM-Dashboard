@@ -37,7 +37,20 @@ export function maintenanceFor(alert: Alert, data: MaintenancesResponse | undefi
 }
 
 function alertLine(alert: Alert): string {
-  return `- ${alert.priority} ${alert.summary} | ${alert.status} | ${alert.assignee ?? 'unassigned'}${alert.customers.length ? ` | ${alert.customers.join(', ')}` : ''}${alert.url ? ` | ${alert.url}` : ''}`;
+  return [`- ${alert.priority} ${alert.summary}`, alert.status, alert.assignee ?? 'unassigned', alert.customers.join(', '), alert.url]
+    .filter(Boolean).join(' | ');
+}
+
+function maintenanceLine(m: Maintenance): string {
+  const start = m.startDate ? new Date(m.startDate).toLocaleString() : 'start unknown';
+  const end = m.endDate ? new Date(m.endDate).toLocaleString() : 'end unknown';
+  return `- ${m.status}: ${m.description || 'Untitled'} | ${m.teamName ?? 'global'} | ${start} – ${end}`;
+}
+
+function maintenanceLines(data: MaintenancesResponse | undefined, failed: boolean): string[] {
+  if (failed) return ['- Unavailable'];
+  if (!data) return ['- Not loaded'];
+  return data.maintenances.length ? data.maintenances.map(maintenanceLine) : ['- None'];
 }
 
 export function handoverText(
@@ -47,11 +60,11 @@ export function handoverText(
   const active = alerts.filter((a) => a.status !== 'closed');
   const important = active.filter((a) => a.priority === 'P1' || a.priority === 'P2' || !a.assignee);
   const snoozed = active.filter((a) => a.status === 'snoozed').sort((a, b) => (a.snoozedUntil ?? Infinity) - (b.snoozedUntil ?? Infinity));
-  const issues = confidence(meta, requestError, now);
+  const lastSync = meta?.lastSyncAt ? new Date(meta.lastSyncAt).toLocaleString() : 'unknown';
   return [
     `OPS handover — ${new Date(now).toLocaleString()}`,
     `Customer scope: ${scope.length ? scope.join(', ') : 'All customers'}`,
-    `Last successful sync: ${meta?.lastSyncAt ? new Date(meta.lastSyncAt).toLocaleString() : 'unknown'}${issues.length ? ` | ${issues.join(', ')}` : ''}`,
+    [`Last successful sync: ${lastSync}`, confidence(meta, requestError, now).join(', ')].filter(Boolean).join(' | '),
     '',
     `P1/P2 or unassigned (${important.length})`,
     ...(important.length ? important.map(alertLine) : ['- None']),
@@ -60,9 +73,7 @@ export function handoverText(
     ...(snoozed.length ? snoozed.map((a) => `${alertLine(a)} | until ${a.snoozedUntil ? new Date(a.snoozedUntil).toLocaleString() : 'unknown'}`) : ['- None']),
     '',
     'Maintenance (all teams)',
-    ...(maintenanceError ? ['- Unavailable'] : !maintenance ? ['- Not loaded'] : maintenance.maintenances.length
-      ? maintenance.maintenances.map((m) => `- ${m.status}: ${m.description || 'Untitled'} | ${m.teamName ?? 'global'} | ${m.startDate ? new Date(m.startDate).toLocaleString() : 'start unknown'} – ${m.endDate ? new Date(m.endDate).toLocaleString() : 'end unknown'}`)
-      : ['- None']),
+    ...maintenanceLines(maintenance, maintenanceError),
     '',
     'Operator notes:',
   ].join('\n');

@@ -49,13 +49,20 @@ function keys(alert: Alert, field: ChartField): string[] {
   }
 }
 
+const PERIOD_DAYS: Record<Exclude<ChartPeriod, 'all'>, number> = { '24h': 1, '7d': 7, '30d': 30 };
+
+/** Whether the chart counts this alert: its priority, its age, and for a chart by day a date that exists. */
+function isCharted(alert: Alert, config: ChartConfig, now: number): boolean {
+  const { createdAt } = alert;
+  if (config.priority !== 'all' && alert.priority !== config.priority) return false;
+  if (config.period !== 'all' && (createdAt < now - PERIOD_DAYS[config.period] * 86_400_000 || createdAt > now)) return false;
+  return config.field !== 'day' || (Number.isFinite(createdAt) && Math.abs(createdAt) <= 8.64e15);
+}
+
 export function chartBuckets(alerts: readonly Alert[], config: ChartConfig, now: number): ChartBucket[] {
-  const days = config.period === '24h' ? 1 : config.period === '7d' ? 7 : config.period === '30d' ? 30 : null;
   const buckets = new Map<string, ChartBucket>();
   for (const alert of alerts) {
-    if (config.priority !== 'all' && alert.priority !== config.priority) continue;
-    if (days !== null && (alert.createdAt < now - days * 86_400_000 || alert.createdAt > now)) continue;
-    if (config.field === 'day' && (!Number.isFinite(alert.createdAt) || Math.abs(alert.createdAt) > 8.64e15)) continue;
+    if (!isCharted(alert, config, now)) continue;
     for (const label of new Set(keys(alert, config.field))) {
       const bucket = buckets.get(label) ?? { label, value: 0, alerts: [] };
       bucket.value += config.measure === 'records' ? 1 : alert.count;

@@ -127,6 +127,9 @@ describe('Sidebar', () => {
     expect(within(nav).queryByText('Alert Center')).toBeNull();
     const critical = nav.querySelector('a[href="#/critical"]');
     expect(critical?.getAttribute('data-tip')).toBe('Critical Alerts (2)');
+    for (const link of [...within(nav).getAllByRole('link'), ...within(nav).getAllByRole('button')]) {
+      expect(link.getAttribute('aria-label'), link.outerHTML).toBeTruthy();
+    }
 
     const toggle = screen.getByRole('button', { name: 'Expand sidebar' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');

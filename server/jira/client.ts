@@ -590,7 +590,7 @@ export class JiraClient {
   /** Create heartbeat (POST /v1/teams/{teamId}/heartbeats). */
   async createHeartbeat(
     teamId: string,
-    body: { name: string; description?: string; interval: number; intervalUnit: 'minutes' | 'hours' | 'days'; enabled: boolean; alertMessage?: string; alertTags?: string[]; alertPriority?: CreateAlertBody['priority'] },
+    body: { name: string; description?: string; interval: number; intervalUnit: 'minutes' | 'hours' | 'days'; enabled: boolean; alertMessage?: string; alertTags?: string[]; alertPriority?: NonNullable<CreateAlertBody['priority']> },
   ): Promise<void> {
     await this.write('POST', `/v1/teams/${encodeURIComponent(teamId)}/heartbeats`, body, z.unknown());
   }

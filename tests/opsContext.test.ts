@@ -165,7 +165,7 @@ describe('maintenance mapping and coverage', () => {
     expect(first.coverage).toEqual([{ integrationName: 'Zabbix', maintenanceId: 'm1' }]);
     const sent = calls.length;
     await ops.maintenances();
-    expect(calls.length).toBe(sent);
+    expect(calls).toHaveLength(sent);
   });
 });
 

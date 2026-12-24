@@ -783,7 +783,7 @@ const Row = memo(function Row({ alert, child, alsoIn, index, top, height, select
       role="row"
       aria-rowindex={index + 2}
       aria-selected={selected}
-      aria-haspopup={hasMenu ? 'menu' : undefined}
+      aria-keyshortcuts={hasMenu ? 'Shift+F10' : undefined}
       data-index={index}
       data-critical={critical ? 'true' : undefined}
       data-closed={alert.status === 'closed' ? 'true' : undefined}
@@ -866,7 +866,7 @@ const GroupRow = memo(function GroupRow({ itemKey: key, group, summary, expanded
       role="row"
       aria-rowindex={index + 2}
       aria-expanded={expanded}
-      aria-haspopup={hasMenu ? 'menu' : undefined}
+      aria-keyshortcuts={hasMenu ? 'Shift+F10' : undefined}
       data-index={index}
       data-group="true"
       data-critical={critical ? 'true' : undefined}

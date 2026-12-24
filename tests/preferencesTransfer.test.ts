@@ -109,7 +109,7 @@ describe('parseImportFile', () => {
     // Sanitized by the store's own function: unknown column dropped, absurd width discarded, missing columns appended.
     expect(table.columnOrder[0]).toBe('summary');
     expect(table.columnOrder).not.toContain('nope');
-    expect(table.columnOrder.length).toBe(DEFAULT_TABLE_LAYOUT().columnOrder.length);
+    expect(table.columnOrder).toHaveLength(DEFAULT_TABLE_LAYOUT().columnOrder.length);
     expect(table.columnSizing).toEqual({});
   });
 

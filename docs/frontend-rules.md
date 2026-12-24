@@ -77,7 +77,7 @@ Weights are 400 or 600. The one exception is the large thin figure, through the 
 
 Light and dark, chosen with the button in the cluster or in Settings, and applied before the first paint by `public/theme-init.js`. Every surface colour is built from one hue (`--h`) in `src/index.css`, and both themes define the same tokens (U7).
 
-A view uses the token classes (`bg-panel`, `bg-raised`, `bg-tile`, `text-fg`, `text-muted`, `text-subtle`, `border-line`, `text-accent`, `text-crit`, `text-warn`, `text-ok`, `text-info`, `text-violet` and their `-soft` fills) and writes no fixed colour (U4).
+A view uses the token classes (`bg-panel`, `bg-raised`, `bg-tile`, `text-fg`, `text-muted`, `text-subtle`, `border-line`, `text-accent`, `text-crit`, `text-warn`, `text-ok`, `text-info`, `text-violet` and their `-soft` fills) and writes no fixed colour (U4). The parts of a donut take `--series-1` to `--series-12`.
 
 Red is kept for P1 and for what failed. The selected state (the current section, the chosen pill, the main action) is the gradient `--sel`.
 

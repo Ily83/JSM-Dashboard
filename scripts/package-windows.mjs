@@ -46,7 +46,7 @@ try {
   });
   const dist = path.join(appDir, 'dist');
   await buildUI({ build: { outDir: dist, emptyOutDir: true, copyPublicDir: false } });
-  for (const file of ['theme-init.js', 'favicon.svg']) await copyFile(`public/${file}`, path.join(dist, file));
+  await Promise.all(['theme-init.js', 'favicon.svg'].map((file) => copyFile(`public/${file}`, path.join(dist, file))));
   if (linuxSmoke) {
     // CI-only fallback for hosts without a Chromium sandbox. The smoke bundle
     // serves generated demo data only, and never ships in the Windows ZIP.
@@ -55,19 +55,15 @@ try {
       stdio: 'inherit', timeout: 45_000, env: { ...process.env, XDG_CONFIG_HOME: path.join(staging, 'smoke-profile') },
     });
   } else {
-    for (const file of ['.env.example', 'README.md']) await copyFile(file, path.join(staging, file));
-    await copyFile('scripts/windows/START-HERE.txt', path.join(staging, 'START-HERE.txt'));
+    await Promise.all(['.env.example', 'README.md', 'scripts/windows/START-HERE.txt'].map((file) => copyFile(file, path.join(staging, path.basename(file)))));
     const licenses = path.join(staging, 'licenses');
     await mkdir(licenses);
     const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
-    for (const [dir, pkg] of Object.entries(lock.packages)) {
-      if (!dir || pkg.dev) continue;
-      for (const file of await readdir(dir)) {
-        if (/^(licen[cs]e|copying|notice)(\..*)?$/i.test(file)) {
-          await copyFile(path.join(dir, file), path.join(licenses, `${dir.slice(13).replaceAll('/', '_')}-${file}`));
-        }
-      }
-    }
+    const shipped = Object.entries(lock.packages).filter(([dir, pkg]) => dir && !pkg.dev).map(([dir]) => dir);
+    await Promise.all(shipped.map(async (dir) => {
+      const files = (await readdir(dir)).filter((file) => /^(licen[cs]e|copying|notice)(\..*)?$/i.test(file));
+      await Promise.all(files.map((file) => copyFile(path.join(dir, file), path.join(licenses, `${dir.slice(13).replaceAll('/', '_')}-${file}`))));
+    }));
     if (cert) {
       const signtool = process.env.SIGNTOOL_EXE ?? 'signtool.exe';
       const timestamp = process.env.WINDOWS_SIGN_TIMESTAMP;

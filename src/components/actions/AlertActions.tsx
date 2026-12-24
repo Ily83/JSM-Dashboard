@@ -276,8 +276,9 @@ export function ActionFeedback({ state, onDismiss }: Readonly<{ state: RunState;
       tone = 'text-crit';
       break;
   }
-  return (
-    <div role={state.kind === 'error' ? 'alert' : 'status'} className={cn('mt-2 flex items-start gap-1.5 text-caption', tone)}>
+  const className = cn('mt-2 flex items-start gap-1.5 text-caption', tone);
+  const content = (
+    <>
       <span className="mt-px flex-none">{icon}</span>
       <span className="min-w-0 flex-1 break-words">{text}</span>
       {state.kind !== 'busy' && (
@@ -285,6 +286,7 @@ export function ActionFeedback({ state, onDismiss }: Readonly<{ state: RunState;
           <X size={12} aria-hidden />
         </button>
       )}
-    </div>
+    </>
   );
+  return state.kind === 'error' ? <div role="alert" className={className}>{content}</div> : <output className={className}>{content}</output>;
 }

@@ -85,7 +85,7 @@ test.describe.serial('live notification settings', () => {
 
     data = await change(page, { op: 'deleteRule', id: copy.id });
     expect(ours(data)).toEqual([]);
-    expect(data.rules.length).toBe(before.rules.length);
+    expect(data.rules).toHaveLength(before.rules.length);
   });
 
   test('Jira’s refusal reaches the operator', async ({ page }) => {
